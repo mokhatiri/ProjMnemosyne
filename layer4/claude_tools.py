@@ -265,7 +265,8 @@ def add_papers(arxiv_ids: List[str], keep_pdf: bool = True) -> Dict[str, Any]:
         pdf_path = None
         if keep_pdf and paper.pdf_url:
             url = paper.pdf_url.replace("http://", "https://")
-            resp = fetcher._get(url)
+            with _quiet():                       # _get prints progress
+                resp = fetcher._get(url)
             if resp is not None and resp.content[:4] == b"%PDF":
                 pdf_path = os.path.join(_p("pdfs"), f"{paper.source_id}.pdf")
                 with open(pdf_path, "wb") as fh:

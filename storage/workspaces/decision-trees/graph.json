@@ -1,0 +1,1041 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "type": "Paper",
+      "label": "MurTree: Optimal Classification Trees via Dynamic Programming and Search",
+      "aliases": [],
+      "paper_id": "arxiv:2007.12652v4",
+      "year": 2020,
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.DS",
+        "stat.ML"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "Author",
+      "label": "Emir Demirović",
+      "aliases": [],
+      "id": "author:emir demirovi"
+    },
+    {
+      "type": "Author",
+      "label": "Anna Lukina",
+      "aliases": [],
+      "id": "author:anna lukina"
+    },
+    {
+      "type": "Author",
+      "label": "Emmanuel Hebrard",
+      "aliases": [],
+      "id": "author:emmanuel hebrard"
+    },
+    {
+      "type": "Author",
+      "label": "Jeffrey Chan",
+      "aliases": [],
+      "id": "author:jeffrey chan"
+    },
+    {
+      "type": "Author",
+      "label": "James Bailey",
+      "aliases": [],
+      "id": "author:james bailey"
+    },
+    {
+      "type": "Author",
+      "label": "Christopher Leckie",
+      "aliases": [],
+      "id": "author:christopher leckie"
+    },
+    {
+      "type": "Author",
+      "label": "Kotagiri Ramamohanarao",
+      "aliases": [],
+      "id": "author:kotagiri ramamohanarao"
+    },
+    {
+      "type": "Author",
+      "label": "Peter J. Stuckey",
+      "aliases": [],
+      "id": "author:peter j stuckey"
+    },
+    {
+      "type": "Paper",
+      "label": "Regularized impurity reduction: Accurate decision trees with complexity guarantees",
+      "aliases": [],
+      "paper_id": "arxiv:2208.10949v1",
+      "year": 2022,
+      "categories": [
+        "cs.LG",
+        "cs.DS"
+      ],
+      "doi": "10.1007/s10618-022-00884-7",
+      "stub": false,
+      "id": "paper:arxiv:2208.10949v1"
+    },
+    {
+      "type": "Author",
+      "label": "Guangyi Zhang",
+      "aliases": [],
+      "id": "author:guangyi zhang"
+    },
+    {
+      "type": "Author",
+      "label": "Aristides Gionis",
+      "aliases": [],
+      "id": "author:aristides gionis"
+    },
+    {
+      "type": "Paper",
+      "label": "Breiman meets Bellman: Non-Greedy Decision Trees with MDPs",
+      "aliases": [],
+      "paper_id": "arxiv:2309.12701v5",
+      "year": 2023,
+      "categories": [
+        "cs.LG"
+      ],
+      "doi": "10.1145/3711896.3736868",
+      "stub": false,
+      "id": "paper:arxiv:2309.12701v5"
+    },
+    {
+      "type": "Author",
+      "label": "Hector Kohler",
+      "aliases": [],
+      "id": "author:hector kohler"
+    },
+    {
+      "type": "Author",
+      "label": "Riad Akrour",
+      "aliases": [],
+      "id": "author:riad akrour"
+    },
+    {
+      "type": "Author",
+      "label": "Philippe Preux",
+      "aliases": [],
+      "id": "author:philippe preux"
+    },
+    {
+      "type": "Paper",
+      "label": "Near Optimal Decision Trees in a SPLIT Second",
+      "aliases": [],
+      "paper_id": "arxiv:2502.15988v3",
+      "year": 2025,
+      "categories": [
+        "cs.LG"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2502.15988v3"
+    },
+    {
+      "type": "Author",
+      "label": "Varun Babbar",
+      "aliases": [],
+      "id": "author:varun babbar"
+    },
+    {
+      "type": "Author",
+      "label": "Hayden McTavish",
+      "aliases": [],
+      "id": "author:hayden mctavish"
+    },
+    {
+      "type": "Author",
+      "label": "Cynthia Rudin",
+      "aliases": [],
+      "id": "author:cynthia rudin"
+    },
+    {
+      "type": "Author",
+      "label": "Margo Seltzer",
+      "aliases": [],
+      "id": "author:margo seltzer"
+    },
+    {
+      "type": "Paper",
+      "label": "On the Statistical Optimality of Optimal Decision Trees",
+      "aliases": [],
+      "paper_id": "arxiv:2603.05340v2",
+      "year": 2026,
+      "categories": [
+        "stat.ML",
+        "cs.LG",
+        "math.ST"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2603.05340v2"
+    },
+    {
+      "type": "Author",
+      "label": "Zineng Xu",
+      "aliases": [],
+      "id": "author:zineng xu"
+    },
+    {
+      "type": "Author",
+      "label": "Subhro Ghosh",
+      "aliases": [],
+      "id": "author:subhro ghosh"
+    },
+    {
+      "type": "Author",
+      "label": "Yan Shuo Tan",
+      "aliases": [],
+      "id": "author:yan shuo tan"
+    },
+    {
+      "type": "Paper",
+      "label": "A Tight Analysis of Greedy Yields Subexponential Time Approximation for Uniform Decision Tree",
+      "aliases": [],
+      "paper_id": "arxiv:1906.11385v2",
+      "year": 2019,
+      "categories": [
+        "cs.DS",
+        "cs.AI",
+        "cs.CC"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:1906.11385v2"
+    },
+    {
+      "type": "Author",
+      "label": "Ray Li",
+      "aliases": [],
+      "id": "author:ray li"
+    },
+    {
+      "type": "Author",
+      "label": "Percy Liang",
+      "aliases": [],
+      "id": "author:percy liang"
+    },
+    {
+      "type": "Author",
+      "label": "Stephen Mussmann",
+      "aliases": [],
+      "id": "author:stephen mussmann"
+    },
+    {
+      "type": "Paper",
+      "label": "Simpler Logarithmic Approximation Algorithms for the Optimal Decision Tree and Adaptive Set Cover",
+      "aliases": [],
+      "paper_id": "arxiv:2604.12036v4",
+      "year": 2026,
+      "categories": [
+        "cs.DS",
+        "cs.IR",
+        "cs.LG"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2604.12036v4"
+    },
+    {
+      "type": "Author",
+      "label": "Michał Szyfelbein",
+      "aliases": [],
+      "id": "author:micha szyfelbein"
+    },
+    {
+      "type": "Paper",
+      "label": "Branches: Efficiently Seeking Optimal Sparse Decision Trees with AO*",
+      "aliases": [],
+      "paper_id": "arxiv:2406.02175v5",
+      "year": 2024,
+      "categories": [
+        "cs.LG"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2406.02175v5"
+    },
+    {
+      "type": "Author",
+      "label": "Ayman Chaouki",
+      "aliases": [],
+      "id": "author:ayman chaouki"
+    },
+    {
+      "type": "Author",
+      "label": "Jesse Read",
+      "aliases": [],
+      "id": "author:jesse read"
+    },
+    {
+      "type": "Author",
+      "label": "Albert Bifet",
+      "aliases": [],
+      "id": "author:albert bifet"
+    },
+    {
+      "type": "Paper",
+      "label": "MAPTree: Beating \"Optimal\" Decision Trees with Bayesian Decision Trees",
+      "aliases": [],
+      "paper_id": "arxiv:2309.15312v3",
+      "year": 2023,
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2309.15312v3"
+    },
+    {
+      "type": "Author",
+      "label": "Colin Sullivan",
+      "aliases": [],
+      "id": "author:colin sullivan"
+    },
+    {
+      "type": "Author",
+      "label": "Mo Tiwari",
+      "aliases": [],
+      "id": "author:mo tiwari"
+    },
+    {
+      "type": "Author",
+      "label": "Sebastian Thrun",
+      "aliases": [],
+      "id": "author:sebastian thrun"
+    },
+    {
+      "type": "Paper",
+      "label": "Necessary and Sufficient Conditions for Optimal Decision Trees using Dynamic Programming",
+      "aliases": [],
+      "paper_id": "arxiv:2305.19706v4",
+      "year": 2023,
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.DS"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2305.19706v4"
+    },
+    {
+      "type": "Author",
+      "label": "Jacobus G. M. van der Linden",
+      "aliases": [],
+      "id": "author:jacobus g m van der linden"
+    },
+    {
+      "type": "Author",
+      "label": "Mathijs M. de Weerdt",
+      "aliases": [],
+      "id": "author:mathijs m de weerdt"
+    },
+    {
+      "type": "Claim",
+      "label": "MurTree computes optimal classification trees under depth and feature-node limits using dynamic programming and search, several orders of magnitude faster than the previous state of the art (DL8.5).",
+      "aliases": [],
+      "claim_type": "empirical",
+      "confidence": "explicit",
+      "evidence": "provides several orders of magnitude improvements",
+      "section": "Abstract",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:0"
+    },
+    {
+      "type": "Claim",
+      "label": "Because a feature node partitions the data into disjoint left and right parts, the misclassification score of a tree is the sum over its two subtrees, so the subtrees can be optimised independently.",
+      "aliases": [],
+      "claim_type": "theoretical",
+      "confidence": "explicit",
+      "evidence": "Property 1 (Independence)",
+      "section": "4.1 High-Level Idea",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:1"
+    },
+    {
+      "type": "Claim",
+      "label": "Trees that use the same set of features on a path classify identically regardless of feature order, so optimal subtrees can be cached and reused across permuted branches.",
+      "aliases": [],
+      "claim_type": "theoretical",
+      "confidence": "explicit",
+      "evidence": "Property 2 (Overlap)",
+      "section": "4.1 High-Level Idea",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:2"
+    },
+    {
+      "type": "Claim",
+      "label": "The similarity-based lower bound T(D_old) - |D_out| lets the search prune subtrees using a previously solved, similar dataset without having searched that exact path.",
+      "aliases": [],
+      "claim_type": "methodological",
+      "confidence": "explicit",
+      "evidence": "LB(Dnew, Dold, d, n) = T(Dold, d, n) - |Dout| (Eq. 9)",
+      "section": "4.4 Similarity-Based Lower Bounding",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:3"
+    },
+    {
+      "type": "Claim",
+      "label": "Runtime is dominated by tree depth: depth three and four trees take seconds or minutes, depth five is notably harder, and runtime scales roughly linearly with the number of instances.",
+      "aliases": [],
+      "claim_type": "empirical",
+      "confidence": "explicit",
+      "evidence": "trees of depth three and four are typically computed within seconds or minutes, respectively, but trees of depth five are notably more challenging",
+      "section": "5.2.5 Section Summary",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:4"
+    },
+    {
+      "type": "Claim",
+      "label": "Ordering features as they appear in the dataset was more effective for the search than ordering them by Gini coefficient.",
+      "aliases": [],
+      "claim_type": "empirical",
+      "confidence": "explicit",
+      "evidence": "inspecting features in the order as given in the dataset was more effective than ordering features according to their corresponding Gini coefficients",
+      "section": "5.2.5 Section Summary",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:5"
+    },
+    {
+      "type": "Claim",
+      "label": "Optimal trees tuned over depth and node count (MT-A) generalise better out of sample than CART trees of comparable depth.",
+      "aliases": [],
+      "claim_type": "empirical",
+      "confidence": "explicit",
+      "evidence": "MT-A consistently demonstrates greater out-of-sample accuracy across the datasets",
+      "section": "5.4.2 Comparison Against Heuristic Decision Trees (CART)",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:6"
+    },
+    {
+      "type": "Claim",
+      "label": "Restricting the size of an optimal decision tree acts as a regulariser against overfitting.",
+      "aliases": [],
+      "claim_type": "methodological",
+      "confidence": "explicit",
+      "evidence": "the restricted size of optimal decision trees plays the role of a regulariser",
+      "section": "5.4 Comparison Against Conventional Algorithms",
+      "paper_id": "arxiv:2007.12652v4",
+      "id": "claim:arxiv:2007.12652v4:7"
+    },
+    {
+      "type": "Method",
+      "label": "MurTree",
+      "aliases": [],
+      "role": "introduced",
+      "description": "dynamic programming and search algorithm for optimal classification trees with depth and feature-node limits",
+      "id": "method:murtree"
+    },
+    {
+      "type": "Method",
+      "label": "Specialised depth-two solver",
+      "aliases": [],
+      "role": "introduced",
+      "description": "precomputes pairwise feature frequency counts so optimal trees of depth at most two are found without revisiting the data",
+      "id": "method:specialised depth two solver"
+    },
+    {
+      "type": "Method",
+      "label": "Similarity-based lower bounding",
+      "aliases": [],
+      "role": "introduced",
+      "description": "lower bound for a node's dataset from the optimal score of a similar, already solved dataset minus the removed instances",
+      "id": "method:similarity based lower bounding"
+    },
+    {
+      "type": "Method",
+      "label": "Dataset-based caching of optimal subtrees",
+      "aliases": [],
+      "role": "introduced",
+      "description": "memoisation keyed on the subset of instances at a node, storing optimal subtrees and lower bounds",
+      "id": "method:dataset based caching of optimal subtrees"
+    },
+    {
+      "type": "Method",
+      "label": "Dynamic node ordering",
+      "aliases": [],
+      "role": "introduced",
+      "description": "visit first the child with more misclassifications at its leaf, raising the chance to prune the sibling",
+      "id": "method:dynamic node ordering"
+    },
+    {
+      "type": "Method",
+      "label": "Sparse objective",
+      "aliases": [],
+      "role": "used",
+      "description": "misclassifications plus alpha times the number of feature nodes, solved by repeated node-limited queries reusing the cache",
+      "id": "method:sparse objective"
+    },
+    {
+      "type": "Method",
+      "label": "DL8.5",
+      "aliases": [],
+      "role": "used",
+      "description": "previous dynamic-programming optimal tree algorithm with cache-based upper/lower bounds, the main baseline",
+      "id": "method:dl8 5"
+    },
+    {
+      "type": "Method",
+      "label": "CART",
+      "aliases": [],
+      "role": "used",
+      "description": "greedy heuristic decision tree learner used as the out-of-sample baseline",
+      "id": "method:cart"
+    },
+    {
+      "type": "Dataset",
+      "label": "85 UCI and CP4IM classification benchmarks",
+      "aliases": [],
+      "purpose": "runtime and accuracy evaluation; continuous and categorical features binarised with MDLP",
+      "id": "dataset:85 uci and cp4im classification benchmarks"
+    },
+    {
+      "type": "Claim",
+      "label": "Adding balance and cost-efficiency terms to a decomposable impurity-reduction criterion gives a greedy tree learner an O(log 1/p_min + log n + lambda*eps_h) approximation guarantee on the expected cost of the tree.",
+      "aliases": [],
+      "claim_type": "theoretical",
+      "confidence": "explicit",
+      "evidence": "Theorem 1",
+      "section": "5 Approximation guarantee",
+      "paper_id": "arxiv:2208.10949v1",
+      "id": "claim:arxiv:2208.10949v1:0"
+    },
+    {
+      "type": "Claim",
+      "label": "For entropy and Gini index the impurity term does not worsen the guarantee, giving an O(log 1/p_min + log n) approximation.",
+      "aliases": [],
+      "claim_type": "theoretical",
+      "confidence": "explicit",
+      "evidence": "Corollary 2",
+      "section": "5 Approximation guarantee",
+      "paper_id": "arxiv:2208.10949v1",
+      "id": "claim:arxiv:2208.10949v1:1"
+    },
+    {
+      "type": "Claim",
+      "label": "The non-overfitting group identification problem admits no o(log n) approximation unless P = NP, so the guarantee is tight up to a constant.",
+      "aliases": [],
+      "claim_type": "theoretical",
+      "confidence": "explicit",
+      "evidence": "Remark 1",
+      "section": "5 Approximation guarantee",
+      "paper_id": "arxiv:2208.10949v1",
+      "id": "claim:arxiv:2208.10949v1:2"
+    },
+    {
+      "type": "Claim",
+      "label": "Traditional impurity-reduction heuristics such as C4.5 and CART are accurate in practice but have no guarantee on the size or depth of the trees they produce.",
+      "aliases": [],
+      "claim_type": "theoretical",
+      "confidence": "explicit",
+      "evidence": "there has been no guarantee on the size, or depth, of the resulting trees",
+      "section": "1 Introduction",
+      "paper_id": "arxiv:2208.10949v1",
+      "id": "claim:arxiv:2208.10949v1:3"
+    },
+    {
+      "type": "Claim",
+      "label": "The adaptive submodular ranking greedy criterion alone favours balanced but non-discriminative tests and yields lower predictive accuracy.",
+      "aliases": [],
+      "claim_type": "empirical",
+      "confidence": "explicit",
+      "evidence": "the ASR formulation yields inferior predictive accuracy",
+      "section": "1 Introduction",
+      "paper_id": "arxiv:2208.10949v1",
+      "id": "claim:arxiv:2208.10949v1:4"
+    },
+    {
+      "type": "Claim",
+      "label": "Enhanced C4.5 and CART keep comparable ROC AUC while reducing expected tree height compared to the original heuristics.",
+      "aliases": [],
+      "claim_type": "empirical",
+      "confidence": "explicit",
+      "evidence": "strike an excellent balance between predictive accuracy and tree complexity",
+      "section": "6 Experimental evaluation",
+      "paper_id": "arxiv:2208.10949v1",
+      "id": "claim:arxiv:2208.10949v1:5"
+    },
+    {
+      "type": "Claim",
+      "label": "The trade-off parameter lambda interpolates between the ASR greedy algorithm (lambda = 0) and the traditional impurity heuristics (large lambda).",
+      "aliases": [],
+      "claim_type": "methodological",
+      "confidence": "explicit",
+      "evidence": "For large values of lambda our algorithms turn into the traditional tree-induction algorithms",
+      "section": "6 Experimental evaluation",
+      "paper_id": "arxiv:2208.10949v1",
+      "id": "claim:arxiv:2208.10949v1:6"
+    },
+    {
+      "type": "Method",
+      "label": "Regularized impurity reduction",
+      "aliases": [],
+      "role": "introduced",
+      "description": "greedy split score Z(d) = (balance + efficiency + lambda * impurity reduction) / cost of the test",
+      "id": "method:regularized impurity reduction"
+    },
+    {
+      "type": "Method",
+      "label": "Enhanced C4.5",
+      "aliases": [],
+      "role": "introduced",
+      "description": "C4.5 with the regularized impurity-reduction criterion (entropy impurity)",
+      "id": "method:enhanced c4 5"
+    },
+    {
+      "type": "Method",
+      "label": "Enhanced CART",
+      "aliases": [],
+      "role": "introduced",
+      "description": "CART with the regularized impurity-reduction criterion (Gini impurity)",
+      "id": "method:enhanced cart"
+    },
+    {
+      "type": "Method",
+      "label": "Non-overfitting group identification",
+      "aliases": [],
+      "role": "introduced",
+      "description": "problem of minimising the expected test cost of a tree whose leaves are pure or have probability at most theta",
+      "id": "method:non overfitting group identification"
+    },
+    {
+      "type": "Method",
+      "label": "Adaptive submodular ranking",
+      "aliases": [],
+      "role": "used",
+      "description": "framework of Navidi et al. covering one submodular function per object with a greedy logarithmic approximation",
+      "id": "method:adaptive submodular ranking"
+    },
+    {
+      "type": "Method",
+      "label": "Decomposable impurity functions",
+      "aliases": [],
+      "role": "introduced",
+      "description": "impurity written as a probability-weighted sum of per-class scores, covering entropy and Gini index",
+      "id": "method:decomposable impurity functions"
+    },
+    {
+      "type": "Method",
+      "label": "C4.5",
+      "aliases": [],
+      "role": "used",
+      "description": "greedy entropy-based decision tree learner, baseline and base of enhanced C4.5",
+      "id": "method:c4 5"
+    },
+    {
+      "type": "Dataset",
+      "label": "20 UCI and OpenML datasets",
+      "aliases": [],
+      "purpose": "evaluation of ROC AUC, expected cost and tree size, up to 0.6 million objects and 5 thousand features, unit and random test costs",
+      "id": "dataset:20 uci and openml datasets"
+    }
+  ],
+  "links": [
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:0"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:1"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:2"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:3"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:4"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:5"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:6"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "claim:arxiv:2007.12652v4:7"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "4.2 Main Algorithm Description",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:murtree"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "4.3 Specialised Algorithm for Trees of Depth Two",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:specialised depth two solver"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "4.4 Similarity-Based Lower Bounding",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:similarity based lower bounding"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "4.5 Caching of Optimal Subtrees",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:dataset based caching of optimal subtrees"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "4.6 Node Selection Strategy",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:dynamic node ordering"
+    },
+    {
+      "type": "USES",
+      "section": "4.8.3 Sparse Objective",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:sparse objective"
+    },
+    {
+      "type": "USES",
+      "section": "5.3 Comparison",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:dl8 5"
+    },
+    {
+      "type": "USES",
+      "section": "5.4.2",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "method:cart"
+    },
+    {
+      "type": "EVALUATES_ON",
+      "section": "5.1 Datasets",
+      "source": "paper:arxiv:2007.12652v4",
+      "target": "dataset:85 uci and cp4im classification benchmarks"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:emir demirovi",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:emir demirovi",
+      "target": "paper:arxiv:2305.19706v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:anna lukina",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:emmanuel hebrard",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:jeffrey chan",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:james bailey",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:christopher leckie",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:kotagiri ramamohanarao",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:peter j stuckey",
+      "target": "paper:arxiv:2007.12652v4"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "claim:arxiv:2208.10949v1:0"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "claim:arxiv:2208.10949v1:1"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "claim:arxiv:2208.10949v1:2"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "claim:arxiv:2208.10949v1:3"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "claim:arxiv:2208.10949v1:4"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "claim:arxiv:2208.10949v1:5"
+    },
+    {
+      "type": "MAKES_CLAIM",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "claim:arxiv:2208.10949v1:6"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "4 Algorithm",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:regularized impurity reduction"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "6 Experimental evaluation",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:enhanced c4 5"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "6 Experimental evaluation",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:enhanced cart"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "3 Problem definition",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:non overfitting group identification"
+    },
+    {
+      "type": "USES",
+      "section": "2 Related work",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:adaptive submodular ranking"
+    },
+    {
+      "type": "INTRODUCES",
+      "section": "3 Problem definition",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:decomposable impurity functions"
+    },
+    {
+      "type": "USES",
+      "section": "6",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:cart"
+    },
+    {
+      "type": "USES",
+      "section": "6",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "method:c4 5"
+    },
+    {
+      "type": "EVALUATES_ON",
+      "section": "6 Experimental evaluation",
+      "source": "paper:arxiv:2208.10949v1",
+      "target": "dataset:20 uci and openml datasets"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:guangyi zhang",
+      "target": "paper:arxiv:2208.10949v1"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:aristides gionis",
+      "target": "paper:arxiv:2208.10949v1"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:hector kohler",
+      "target": "paper:arxiv:2309.12701v5"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:riad akrour",
+      "target": "paper:arxiv:2309.12701v5"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:philippe preux",
+      "target": "paper:arxiv:2309.12701v5"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:varun babbar",
+      "target": "paper:arxiv:2502.15988v3"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:hayden mctavish",
+      "target": "paper:arxiv:2502.15988v3"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:cynthia rudin",
+      "target": "paper:arxiv:2502.15988v3"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:margo seltzer",
+      "target": "paper:arxiv:2502.15988v3"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:zineng xu",
+      "target": "paper:arxiv:2603.05340v2"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:subhro ghosh",
+      "target": "paper:arxiv:2603.05340v2"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:yan shuo tan",
+      "target": "paper:arxiv:2603.05340v2"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:ray li",
+      "target": "paper:arxiv:1906.11385v2"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:percy liang",
+      "target": "paper:arxiv:1906.11385v2"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:stephen mussmann",
+      "target": "paper:arxiv:1906.11385v2"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:micha szyfelbein",
+      "target": "paper:arxiv:2604.12036v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:ayman chaouki",
+      "target": "paper:arxiv:2406.02175v5"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:jesse read",
+      "target": "paper:arxiv:2406.02175v5"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:albert bifet",
+      "target": "paper:arxiv:2406.02175v5"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:colin sullivan",
+      "target": "paper:arxiv:2309.15312v3"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:mo tiwari",
+      "target": "paper:arxiv:2309.15312v3"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:sebastian thrun",
+      "target": "paper:arxiv:2309.15312v3"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:jacobus g m van der linden",
+      "target": "paper:arxiv:2305.19706v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:mathijs m de weerdt",
+      "target": "paper:arxiv:2305.19706v4"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2007.12652v4:0",
+      "target": "method:murtree"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2007.12652v4:0",
+      "target": "method:dl8 5"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2007.12652v4:6",
+      "target": "method:cart"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2208.10949v1:2",
+      "target": "method:non overfitting group identification"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2208.10949v1:3",
+      "target": "method:cart"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2208.10949v1:3",
+      "target": "method:c4 5"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2208.10949v1:4",
+      "target": "method:adaptive submodular ranking"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2208.10949v1:5",
+      "target": "method:cart"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2208.10949v1:5",
+      "target": "method:enhanced c4 5"
+    },
+    {
+      "type": "ABOUT",
+      "source": "claim:arxiv:2208.10949v1:5",
+      "target": "method:c4 5"
+    }
+  ]
+}
