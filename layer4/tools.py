@@ -373,8 +373,13 @@ def search_units(query: str, kind: Optional[str] = None, k: int = 10,
 # registry -- consumed by the MCP server and the CLI
 # ---------------------------------------------------------------------------
 
-# Only the five task-level tools are exposed over MCP; search_units above is an
-# internal building block for Layer 5, not an advertised tool.
-TOOLS = [search_papers, find_related_work, trace_citations,
-         detect_contradictions, generate_hypotheses]
+# The five task-level research tools, plus the Claude-as-judge surface
+# (claude_tools.py): workspaces, exact-paper ingestion, extraction and insights
+# submitted by the calling agent and checked by Mnemosyne. search_units above is
+# an internal building block for Layer 5, not an advertised tool.
+from .claude_tools import CLAUDE_TOOLS  # noqa: E402  (imports this module back)
+
+RESEARCH_TOOLS = [search_papers, find_related_work, trace_citations,
+                  detect_contradictions, generate_hypotheses]
+TOOLS = RESEARCH_TOOLS + CLAUDE_TOOLS
 TOOLS_BY_NAME = {fn.__name__: fn for fn in TOOLS}
