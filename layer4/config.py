@@ -16,13 +16,15 @@ Protocol. Three kinds of knob live here:
 
 import os
 
+from mnemosyne_paths import storage_root
+
 
 class Config:
     """All settings for the MCP tool layer."""
 
     def __init__(self):
         # --- corpus (read directly only by the keyword fallback) --------------
-        self.local_storage_path = "./storage"
+        self.local_storage_path = storage_root()
         self.metadata_filename = "metadata.jsonl"     # Layer 1 output
         self.extracted_filename = "extracted.jsonl"   # Layer 2 output
 

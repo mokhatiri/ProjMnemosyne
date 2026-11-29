@@ -41,7 +41,10 @@ class Corpus:
         return cls(chunks, papers, methods, text)
 
     @classmethod
-    def load(cls, storage_path: str = "./storage") -> "Corpus":
+    def load(cls, storage_path: Optional[str] = None) -> "Corpus":
+        if storage_path is None:
+            from mnemosyne_paths import storage_root
+            storage_path = storage_root()
         path = os.path.join(storage_path, "chunks.jsonl")
         with open(path, encoding="utf-8") as fh:
             return cls.from_chunks(json.loads(l) for l in fh if l.strip())

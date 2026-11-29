@@ -8,12 +8,14 @@ over time -- unattended. These knobs control pace and where it keeps state.
 
 import os
 
+from mnemosyne_paths import storage_root
+
 
 class Config:
     """Settings for the autonomous analysis loop."""
 
     def __init__(self):
-        self.local_storage_path = "./storage"
+        self.local_storage_path = storage_root()
         self.insights_filename = "insights.jsonl"        # accumulated, ranked findings
         self.state_filename = "analyst_state.json"       # resume ledger (done tasks, iteration)
 
@@ -29,7 +31,7 @@ class Config:
         # ANALYST_VERIFY=0 turns the gate off.
         self.verify = os.environ.get("ANALYST_VERIFY", "1") != "0"
         self.rejected_filename = "rejected_insights.jsonl"
-        self.corpus_storage_path = "./storage"   # where Layer 3-1 keeps chunks.jsonl        # units each agent gathers per probe
+        self.corpus_storage_path = storage_root()   # where Layer 3-1 keeps chunks.jsonl        # units each agent gathers per probe
 
     @property
     def insights_path(self) -> str:

@@ -18,12 +18,14 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(prog="python -m verifier")
-    ap.add_argument("--storage", default="./storage")
+    ap.add_argument("--storage", default=None)
     ap.add_argument("--insights", default=None, help="default: <storage>/insights.jsonl")
     ap.add_argument("--details", action="store_true")
     ap.add_argument("--json", default=None)
     args = ap.parse_args()
 
+    from mnemosyne_paths import storage_root
+    args.storage = args.storage or storage_root()
     path = args.insights or os.path.join(args.storage, "insights.jsonl")
     with open(path, encoding="utf-8") as fh:
         insights = [json.loads(l) for l in fh if l.strip()]
