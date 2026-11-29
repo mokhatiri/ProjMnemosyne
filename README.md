@@ -22,7 +22,7 @@ Each layer is a self-contained Python package. The folder number matches the
 | [`layer2/`](layer2/) | §3.2 | Knowledge Extraction | LLM extracts claims / methods / datasets / results / assumptions / limitations | `storage/extracted.jsonl` |
 | [`layer3-1/`](layer3-1/) | §3.3.1 | Embedding & Retrieval (RAG) | Embed abstracts + units (Voyage), brute-force cosine search | `storage/vectors.npy`, `chunks.jsonl` |
 | [`layer3-2/`](layer3-2/) | §3.3.2 | Knowledge Graph | Papers/Claims/Methods/Datasets/Authors graph with entity resolution | `storage/graph.json` |
-| [`layer4/`](layer4/) | §3.4 | MCP Tool Layer | 5 structured tools over L3-1/L3-2, served over real MCP | (stateless) |
+| [`layer4/`](layer4/) | §3.4 | MCP Tool Layer | 5 research tools over L3-1/L3-2 + 10 Claude-as-judge tools (see below), served over real MCP | `storage/workspaces/<name>/` |
 | [`layer5/`](layer5/) | §3.5 | Analytical Agents | Contradiction / Synergy / Research-Gap / Evidence agents (workflows) | `storage/findings.jsonl` |
 | [`layer6/`](layer6/) | §3.6 | A2A Coordination | Runs all agents on a topic, cross-validates their findings | `storage/reports.jsonl` |
 | [`frontend/`](frontend/) | — | Web console | Vue 3 + Vite single-page app (overview dashboard, search/graph/agents/insights views, live analyst control) served by a stdlib HTTP server over Layers 4–6 + the analyst | (serves HTTP) |
@@ -293,13 +293,63 @@ Judging that needs a reviewer, human or LLM.
 
 Tests: `python -m unittest discover tests`.
 
+## Claude as the judge (MCP + skill), Nov 2026
+
+The HF reasoning account ran out of credits (402), and the agent that calls the
+MCP server reads papers better than a 72B open model anyway. So Layer 4 now has
+a second tool group ([`layer4/claude_tools.py`](layer4/claude_tools.py)) where
+**the calling agent judges and Mnemosyne keeps it honest**:
+
+| Tool | What Mnemosyne does |
+|------|---------------------|
+| `workspace_status`, `use_workspace` | one corpus per research question under `storage/workspaces/<name>/` |
+| `find_papers`, `add_papers` | arXiv relevance search; exact papers by id, PDF kept |
+| `get_paper` | outline (section to page), text by page range (pypdf), extraction schema |
+| `submit_extraction` | validates the agent's units with Layer 2's own validator, embeds, rebuilds the graph |
+| `compare_papers` | cross-paper unit pairs grouped as `A_gap->B_offer`, `B_gap->A_offer`, `shared_gap`, ...; baselines dropped |
+| `check_novelty` | closest prior work in the workspace, plus live arXiv hits not yet added |
+| `submit_insight`, `list_insights` | the verifier gate; new `bridge` kind (gap in one paper, contribution of another, prior work, novelty) |
+
+The storage root is resolved once in [`mnemosyne_paths.py`](mnemosyne_paths.py)
+(absolute; `MNEMOSYNE_WORKSPACE=<name>` or `MNEMOSYNE_STORAGE=<path>`), so the
+server works from any working directory. Layer output that prints is sent to
+stderr so it cannot corrupt the MCP stdio stream.
+
+Register it with Claude Code (all projects) and use the `mnemosyne` skill:
+
+```bash
+claude mcp add mnemosyne --scope user -e PYTHONPATH=<repo> -- <python> -m layer4 serve
+```
+
+### First real use: MurTree + RIR (workspace `decision-trees`)
+
+The goal was a new research idea linking MurTree (optimal trees by DP, 2007.12652)
+and Regularized Impurity Reduction (greedy with an expected-cost guarantee,
+2208.10949). Claude read both papers (51 validated units), 9 neighbours were added
+for novelty, and the run was used to revise the tools:
+
+| Run v1 showed | v2 change | Effect on the same two papers |
+|---------------|-----------|-------------------------------|
+| Baselines both papers only *use* (CART) dominated the links | methods with role `used` dropped by default | baseline mentions 13 to 0 |
+| One generic sentence filled whole link groups | per-unit cap per group | the three idea-carrying pairs now in the top 5 of their group |
+| `hypothesis` passed on any entity name; a weak idea scored like a real one | `bridge` kind with structural checks | a "use CART to be fast" probe is rejected (baseline offer) |
+| Nothing checked prior work | `check_novelty` | found MH-ABR (2609.38194), direct prior work for the hybrid idea |
+| 45-page PDFs read as images | outline + page-range text | method/theory/results read selectively |
+
+Banked bridges: H1 measure RIR's real approximation gap against the exact
+expected-cost optimum computed by MurTree-style DP (expected cost is separable);
+H2 optimal top levels with RIR completions, for an expected-cost guarantee that
+SPLIT, DPDT and MH-ABR lack; H3 break ties among MurTree's optimal trees by
+expected test cost.
+
 ## Connecting Layer 4 to an MCP client
 
 `python -m layer4 serve` speaks the Model Context Protocol over stdio. Point any
 MCP client (Claude Desktop, the Agent SDK, etc.) at it:
 
 ```json
-{ "command": "/path/to/.venv/Scripts/python.exe", "args": ["-m", "layer4", "serve"] }
+{ "command": "/path/to/.venv/Scripts/python.exe", "args": ["-m", "layer4", "serve"],
+  "env": { "PYTHONPATH": "/path/to/ProjMnemosyne" } }
 ```
 
 ## Conventions (all layers)
