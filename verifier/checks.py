@@ -167,6 +167,42 @@ def check(ins: dict, corpus: Corpus, seen_pairs: Optional[Set[tuple]] = None) ->
             elif entity and _norm(entity) not in corpus.text_by_paper.get(pid, ""):
                 v.errors.append(f"{entity!r} does not appear in the units of {pid}")
 
+    elif kind == "bridge":
+        # A research idea that links two papers (added Nov 2026, from the
+        # MurTree + RIR run: plain hypotheses passed on any entity name, so a
+        # weak or already-published idea looked as good as a real link). A
+        # bridge must name WHAT it fixes (a limitation/assumption of one paper),
+        # WITH what (something another paper introduces or shows), and which
+        # prior work was checked for novelty.
+        gap, offer = d.get("gap") or {}, d.get("offer") or {}
+        g = corpus.chunks.get(gap.get("chunk_id", ""))
+        o = corpus.chunks.get(offer.get("chunk_id", ""))
+        if not g:
+            v.errors.append(f"gap chunk {gap.get('chunk_id')!r} not in the corpus")
+        elif g["kind"] not in ("limitation", "assumption"):
+            v.errors.append(f"gap must be a limitation or assumption, got a {g['kind']}")
+        if not o:
+            v.errors.append(f"offer chunk {offer.get('chunk_id')!r} not in the corpus")
+        elif o["kind"] not in ("method", "claim", "result"):
+            v.errors.append(f"offer must be a method, claim or result, got a {o['kind']}")
+        elif o["kind"] == "method" and (o.get("metadata") or {}).get("role") == "used":
+            v.errors.append("offer is a method its paper only uses (a baseline), not one it contributes")
+        if g and o and g["paper_id"] == o["paper_id"]:
+            v.errors.append(f"gap and offer come from the same paper ({g['paper_id']}): not a bridge")
+        prior = d.get("prior_work") or []
+        if not prior:
+            v.errors.append("no prior_work: run check_novelty and cite the closest papers")
+        for pw in prior:
+            pid = pw.get("paper_id") if isinstance(pw, dict) else pw
+            if pid not in corpus.papers:
+                v.errors.append(f"prior_work paper {pid!r} not in the corpus (add it first)")
+        if not (d.get("novelty") or "").strip():
+            v.errors.append("no novelty statement: say what the closest prior work does not do")
+        if not (d.get("idea") or "").strip():
+            v.errors.append("no idea stated")
+        if g and o:
+            pair = ("bridge", g["chunk_id"], o["chunk_id"])
+
     if pair is not None:
         if pair in seen_pairs:
             v.errors.append("duplicate of an insight already accepted (same pair, other order or wording)")

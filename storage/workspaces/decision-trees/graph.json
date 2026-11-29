@@ -339,6 +339,57 @@
       "id": "author:mathijs m de weerdt"
     },
     {
+      "type": "Paper",
+      "label": "A Moving-Horizon Approximate Branch-and-Reduce Method for Deep Classification Trees",
+      "aliases": [],
+      "paper_id": "arxiv:2609.38194v1",
+      "year": 2026,
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "math.OC"
+      ],
+      "doi": null,
+      "stub": false,
+      "id": "paper:arxiv:2609.38194v1"
+    },
+    {
+      "type": "Author",
+      "label": "Chenxuanyin Zou",
+      "aliases": [],
+      "id": "author:chenxuanyin zou"
+    },
+    {
+      "type": "Author",
+      "label": "Jiayang Ren",
+      "aliases": [],
+      "id": "author:jiayang ren"
+    },
+    {
+      "type": "Author",
+      "label": "Qiangqiang Mao",
+      "aliases": [],
+      "id": "author:qiangqiang mao"
+    },
+    {
+      "type": "Author",
+      "label": "Jing Liu",
+      "aliases": [],
+      "id": "author:jing liu"
+    },
+    {
+      "type": "Author",
+      "label": "Marcus Lai",
+      "aliases": [],
+      "id": "author:marcus lai"
+    },
+    {
+      "type": "Author",
+      "label": "Yankai Cao",
+      "aliases": [],
+      "id": "author:yankai cao"
+    },
+    {
       "type": "Claim",
       "label": "MurTree computes optimal classification trees under depth and feature-node limits using dynamic programming and search, several orders of magnitude faster than the previous state of the art (DL8.5).",
       "aliases": [],
@@ -986,6 +1037,36 @@
       "type": "AUTHORED",
       "source": "author:mathijs m de weerdt",
       "target": "paper:arxiv:2305.19706v4"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:chenxuanyin zou",
+      "target": "paper:arxiv:2609.38194v1"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:jiayang ren",
+      "target": "paper:arxiv:2609.38194v1"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:qiangqiang mao",
+      "target": "paper:arxiv:2609.38194v1"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:jing liu",
+      "target": "paper:arxiv:2609.38194v1"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:marcus lai",
+      "target": "paper:arxiv:2609.38194v1"
+    },
+    {
+      "type": "AUTHORED",
+      "source": "author:yankai cao",
+      "target": "paper:arxiv:2609.38194v1"
     },
     {
       "type": "ABOUT",

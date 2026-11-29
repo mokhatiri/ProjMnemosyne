@@ -117,6 +117,66 @@ class ClaudeToolsTest(unittest.TestCase):
             provenance=[A, B])
         self.assertFalse(again["banked"])
 
+    # --- v2 (after the MurTree + RIR run) --------------------------------------
+
+    def _both(self):
+        a = dict(UNITS_A, methods=UNITS_A["methods"] + [
+            {"name": "CART", "role": "used", "description": "baseline greedy learner"}])
+        b = dict(UNITS_B, methods=UNITS_B["methods"] + [
+            {"name": "CART", "role": "used", "description": "baseline greedy learner"}])
+        ct.submit_extraction(A, a)
+        ct.submit_extraction(B, b)
+
+    def test_compare_drops_baselines_and_caps_repeats(self):
+        self._both()
+        out = ct.compare_papers(A, B, k=10, per_unit=1)
+        texts = [p[s]["text"] for g in out["bridges"].values() for p in g for s in ("a", "b")]
+        self.assertFalse(any(t.startswith("CART") for t in texts))
+        for group in out["bridges"].values():
+            ids = [p["a"]["chunk_id"] for p in group] + [p["b"]["chunk_id"] for p in group]
+            self.assertEqual(len(ids), len(set(ids)))
+        with_base = ct.compare_papers(A, B, include_baselines=True)
+        self.assertEqual(with_base["shared_entities"]["methods"], ["CART"])
+        texts = [p[s]["text"] for g in with_base["bridges"].values() for p in g for s in ("a", "b")]
+        self.assertTrue(any(t.startswith("CART") for t in texts))
+
+    def _bridge(self, **over):
+        d = {"idea": "use B's split rule where A cannot search",
+             "gap": {"chunk_id": f"{A}#limitation:0"},
+             "offer": {"chunk_id": f"{B}#method:0"},
+             "prior_work": [B], "novelty": "B never meets exact search"}
+        d.update(over)
+        return ct.submit_insight("bridge", "B's rule fills A's depth gap", d)
+
+    def test_bridge_banked_with_auto_provenance(self):
+        self._both()
+        out = self._bridge()
+        self.assertTrue(out["banked"], out)
+        ins = ct.list_insights()["insights"][0]
+        self.assertIn(f"{A}#limitation:0", ins["provenance"])
+        self.assertIn(B, ins["provenance"])
+
+    def test_bridge_rejections(self):
+        self._both()
+        cases = {
+            "prior_work": self._bridge(prior_work=[]),
+            "not a bridge": self._bridge(offer={"chunk_id": f"{A}#method:0"}),
+            "baseline": self._bridge(offer={"chunk_id": f"{B}#method:1"}),
+            "limitation or assumption": self._bridge(gap={"chunk_id": f"{A}#claim:0"}),
+            "novelty": self._bridge(novelty=" "),
+        }
+        for needle, out in cases.items():
+            self.assertFalse(out["banked"], needle)
+            self.assertTrue(any(needle in e for e in out["errors"]), (needle, out["errors"]))
+
+    def test_outline_and_page_range(self):
+        pages = ["1 Introduction\nbody\n2 Accurate trees", "2 Accurate trees\n3 Method\n4.1 Bound\n23 StoreInCache (T, D)",
+                 "4 Accurate trees\n6. Conclusion"]
+        sections = [o["section"] for o in ct._outline(pages)]
+        self.assertEqual(sections, ["1 Introduction", "3 Method", "4.1 Bound", "6. Conclusion"])
+        self.assertEqual(ct._page_range("2-9", 5), [2, 3, 4, 5])
+        self.assertEqual(ct._page_range("3", 5), [3])
+
     def test_status_lists_todo(self):
         st = ct.workspace_status()
         self.assertEqual(st["counts"]["papers"], 2)

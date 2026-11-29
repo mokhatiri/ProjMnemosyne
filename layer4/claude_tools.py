@@ -43,7 +43,7 @@ import mnemosyne_paths as paths
 logger = logging.getLogger(__name__)
 
 UNIT_KEYS = ("claims", "methods", "datasets", "results", "assumptions", "limitations")
-INSIGHT_KINDS = ("contradiction", "synergy", "evidence", "hypothesis")
+INSIGHT_KINDS = ("bridge", "contradiction", "synergy", "evidence", "hypothesis")
 CLAUDE_MODEL_LABEL = "claude (Claude Code via Mnemosyne MCP)"
 
 
@@ -281,12 +281,16 @@ def add_papers(arxiv_ids: List[str], keep_pdf: bool = True) -> Dict[str, Any]:
             "workspace": paths.current_workspace(), "reindex": _reindex()}
 
 
-def get_paper(paper: str, include_instructions: bool = True) -> Dict[str, Any]:
-    """Everything needed to extract one paper yourself: metadata, the local PDF
-    path (read it with your file-reading tool), GROBID sections when present,
-    the existing extraction if any, and the extraction instructions + JSON
-    schema that submit_extraction validates against. `paper` may be a paper id,
-    an arXiv id, or a unique title fragment."""
+def get_paper(paper: str, include_instructions: bool = True,
+              pages: Optional[str] = None) -> Dict[str, Any]:
+    """Everything needed to extract one paper yourself: metadata, the PDF's
+    page count and section outline (heading -> page), GROBID sections when
+    present, the existing extraction if any, and the extraction instructions +
+    JSON schema that submit_extraction validates against. Read the text with
+    `pages` ("5-12", at most 15 pages per call): plain text is far cheaper than
+    page images, so use the outline to read only the method, theory, results
+    and conclusion. `paper` may be a paper id, an arXiv id, or a unique title
+    fragment."""
     pid = _resolve(paper)
     if pid is None:
         return {"error": f"no unique paper matches {paper!r} in workspace "
@@ -298,6 +302,19 @@ def get_paper(paper: str, include_instructions: bool = True) -> Dict[str, Any]:
         "published": rec.get("published"), "abstract": rec.get("abstract"),
         "pdf_path": extra.get("pdf_path") if extra.get("pdf_path") and os.path.exists(extra["pdf_path"]) else None,
     }
+    if out["pdf_path"]:
+        try:
+            all_pages = _pdf_pages(out["pdf_path"])
+            out["page_count"] = len(all_pages)
+            if pages:
+                wanted = _page_range(pages, len(all_pages))[:15]
+                out["text"] = "\n".join(f"[[page {i}]]\n{all_pages[i - 1]}" for i in wanted)
+                return out               # a page read needs nothing else
+            out["outline"] = _outline(all_pages)
+        except ImportError:
+            out["pdf_text"] = "pip install pypdf to read the PDF as text"
+        except ValueError:
+            return {"error": f"pages must look like '5' or '5-12', got {pages!r}"}
     if extra.get("tei_path") and os.path.exists(extra["tei_path"]):
         doc = _mod("layer2.tei_parser").parse_tei_file(extra["tei_path"])
         if doc:
@@ -401,29 +418,42 @@ def _brief(c: dict) -> Dict[str, Any]:
     return {"chunk_id": c["chunk_id"], "kind": c["kind"], "text": c["text"]}
 
 
-def compare_papers(paper_a: str, paper_b: str, k: int = 12) -> Dict[str, Any]:
+def compare_papers(paper_a: str, paper_b: str, k: int = 8,
+                   include_baselines: bool = False,
+                   per_unit: int = 2) -> Dict[str, Any]:
     """Find what links two papers, to seed a research idea. Returns:
     the most similar cross-paper unit pairs (embedding cosine, keyword overlap
     without a vector store), grouped by bridge type -- "A_gap->B_offer" (a
     limitation/assumption of A near a method/claim/result of B, i.e. B may fix
     A), "B_gap->A_offer", "shared_method", "shared_gap", "related" -- plus the
     method/dataset names both papers share and each paper's limitations and
-    assumptions side by side. You judge which links are real; bank them with
-    submit_insight."""
+    assumptions side by side. Methods a paper only *uses* (baselines such as
+    CART) are left out unless include_baselines=True, and one unit appears at
+    most `per_unit` times per group, so a single generic sentence cannot fill
+    a group. You judge which links are real: check_novelty on the idea, then
+    bank it with submit_insight(kind="bridge")."""
     pa, pb = _resolve(paper_a), _resolve(paper_b)
     if not pa or not pb:
         return {"error": f"could not resolve {paper_a!r} -> {pa}, {paper_b!r} -> {pb}"}
     if pa == pb:
         return {"error": "paper_a and paper_b are the same paper"}
     rows = _read_lines(_p("chunks.jsonl"))
-    idx_a = [i for i, c in enumerate(rows) if c["paper_id"] == pa and c["kind"] != "abstract"]
-    idx_b = [i for i, c in enumerate(rows) if c["paper_id"] == pb and c["kind"] != "abstract"]
+    def usable(c, pid):
+        if c["paper_id"] != pid or c["kind"] == "abstract":
+            return False
+        return include_baselines or not (
+            c["kind"] == "method" and (c.get("metadata") or {}).get("role") == "used")
+    idx_a = [i for i, c in enumerate(rows) if usable(c, pa)]
+    idx_b = [i for i, c in enumerate(rows) if usable(c, pb)]
     if not idx_a or not idx_b:
         return {"error": "both papers need an extraction first (submit_extraction)",
                 "units_a": len(idx_a), "units_b": len(idx_b)}
 
     vec_path = _p("vectors.npy")
-    meta = json.load(open(_p("vectors.meta.json"))) if os.path.exists(_p("vectors.meta.json")) else {}
+    meta = {}
+    if os.path.exists(_p("vectors.meta.json")):
+        with open(_p("vectors.meta.json"), encoding="utf-8") as fh:
+            meta = json.load(fh)
     if os.path.exists(vec_path) and not str(meta.get("model", "")).startswith("fake-"):
         V = np.load(vec_path)
         sim = V[idx_a] @ V[idx_b].T              # rows are L2-normalised at add()
@@ -436,12 +466,15 @@ def compare_papers(paper_a: str, paper_b: str, k: int = 12) -> Dict[str, Any]:
         mode = "keyword (jaccard)"
 
     groups: Dict[str, List[dict]] = {}
+    uses: Dict[tuple, int] = {}            # (group, chunk_id) -> times shown
     order = np.dstack(np.unravel_index(np.argsort(-sim, axis=None), sim.shape))[0]
     for ia, ib in order:
         ca, cb = rows[idx_a[ia]], rows[idx_b[ib]]
         t = _bridge_type(ca["kind"], cb["kind"])
         bucket = groups.setdefault(t, [])
-        if len(bucket) < k:
+        ka, kb = (t, ca["chunk_id"]), (t, cb["chunk_id"])
+        if len(bucket) < k and uses.get(ka, 0) < per_unit and uses.get(kb, 0) < per_unit:
+            uses[ka], uses[kb] = uses.get(ka, 0) + 1, uses.get(kb, 0) + 1
             bucket.append({"score": round(float(sim[ia, ib]), 4),
                            "a": _brief(ca), "b": _brief(cb)})
         if all(len(groups.get(g, [])) >= k for g in
@@ -469,8 +502,8 @@ def compare_papers(paper_a: str, paper_b: str, k: int = 12) -> Dict[str, Any]:
         "bridges": groups,
         "shared_entities": shared,
         "gaps": {"a": side(pa), "b": side(pb)},
-        "next": "judge the bridges; bank real ones with submit_insight "
-                "(kind hypothesis/synergy/contradiction/evidence)",
+        "next": "judge the bridges; for each idea run check_novelty, then "
+                "submit_insight(kind='bridge', gap=..., offer=..., prior_work=..., novelty=...)",
     }
 
 
@@ -490,6 +523,13 @@ def submit_insight(kind: str, summary: str, details: Dict[str, Any],
     stands on the corpus (same gate as the autonomous analyst). Failures are
     kept in rejected_insights.jsonl with the reasons, so fix and resubmit.
     `details` per kind:
+      bridge (preferred for linking papers):
+                     {idea, gap:{chunk_id}, offer:{chunk_id},
+                      prior_work:[paper_id, ...], novelty}
+                     gap = a limitation/assumption of one paper, offer = a
+                     method/claim/result another paper contributes (not a
+                     baseline it only uses), prior_work = the closest papers
+                     from check_novelty, novelty = what they do not do.
       contradiction: {claim_a:{chunk_id,paper_id,statement}, claim_b:{...}, explanation}
       synergy:       {method_a:{name,paper_id,description}, method_b:{...}, rationale}
       evidence:      {topic, verdict, supporting:[claim refs], contradicting:[claim refs]}
@@ -498,11 +538,21 @@ def submit_insight(kind: str, summary: str, details: Dict[str, Any],
     `confidence`: high | medium | low."""
     if kind not in INSIGHT_KINDS:
         return {"banked": False, "errors": [f"kind must be one of {INSIGHT_KINDS}"]}
+    provenance = list(provenance or [])
+    if kind == "bridge":                 # the cited units are the provenance
+        for side in ("gap", "offer"):
+            cid = (details.get(side) or {}).get("chunk_id")
+            if cid and cid not in provenance:
+                provenance.append(cid)
+        for pw in details.get("prior_work") or []:
+            pid = pw.get("paper_id") if isinstance(pw, dict) else pw
+            if pid and pid not in provenance:
+                provenance.append(pid)
     body = {"kind": kind, "summary": summary, "details": details}
     ins = {
         "id": f"{kind}:{hashlib.sha1(json.dumps(body, sort_keys=True).encode()).hexdigest()[:10]}",
         "agent": "claude", "kind": kind, "summary": summary,
-        "confidence": confidence, "provenance": provenance or [],
+        "confidence": confidence, "provenance": provenance,
         "details": details, "stub": False,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
@@ -539,5 +589,74 @@ def list_insights(top: int = 20, kind: Optional[str] = None,
     return out
 
 
+def check_novelty(idea: str, k: int = 5, live_query: Optional[str] = None) -> Dict[str, Any]:
+    """Closest prior work to a research idea, so a bridge insight can say what
+    is actually new. Searches the active workspace's paper abstracts
+    semantically (keyword fallback without a vector store). With `live_query`
+    (a few keywords, e.g. 'optimal decision trees greedy guarantee') it also
+    searches arXiv by relevance and lists papers NOT yet in the workspace:
+    add the relevant ones with add_papers before citing them as prior_work."""
+    from . import tools
+    hits, mode = tools._search(idea, kind="abstract", k=k)
+    out: Dict[str, Any] = {"idea": idea, "match": mode, "workspace_prior_work": [{
+        "paper_id": h["paper_id"], "title": h["metadata"].get("title"),
+        "score": h["score"], "abstract": h["text"][:600]} for h in hits]}
+    if live_query:
+        live = find_papers(live_query, k=k)
+        out["arxiv_not_in_workspace"] = [r for r in live["results"] if not r["in_workspace"]]
+    out["next"] = ("read the closest abstracts; in submit_insight(kind='bridge') cite them "
+                   "as prior_work and state in `novelty` what they do not do")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# PDF text for get_paper (no GROBID needed): page ranges + a section outline
+# ---------------------------------------------------------------------------
+
+_HEADING = re.compile(r"^(\d+(?:\.\d+)*\.?)\s+([A-Z][A-Za-z0-9 ,:()'\-]{2,70})$")
+
+
+def _pdf_pages(pdf_path: str) -> List[str]:
+    """Per-page text of a PDF, cached as <pdf>.txt (form feed between pages)."""
+    cache = pdf_path + ".txt"
+    if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(pdf_path):
+        return open(cache, encoding="utf-8").read().split("\f")
+    import pypdf                       # optional dependency, only for this path
+    pages = [(p.extract_text() or "") for p in pypdf.PdfReader(pdf_path).pages]
+    with open(cache, "w", encoding="utf-8") as fh:
+        fh.write("\f".join(pages))
+    return pages
+
+
+def _outline(pages: List[str]) -> List[Dict[str, Any]]:
+    """Numbered section headings with their page, minus running page headers
+    (a title that repeats on many pages, e.g. '12 Accurate decision trees')."""
+    found = []
+    for no, text in enumerate(pages, 1):
+        for line in text.splitlines():
+            m = _HEADING.match(line.strip())
+            # a bare number above 12 is an algorithm line number, not a section
+            if m and not (m.group(1).rstrip(".").isdigit() and int(m.group(1).rstrip(".")) > 12):
+                found.append((no, m.group(1), m.group(2).strip()))
+    counts: Dict[str, int] = {}
+    for _, _, title in found:
+        counts[title] = counts.get(title, 0) + 1
+    seen, out = set(), []
+    for no, num, title in found:
+        if counts[title] > 2 or (num, title) in seen:
+            continue
+        seen.add((num, title))
+        out.append({"section": f"{num} {title}", "page": no})
+    return out
+
+
+def _page_range(spec: str, n: int) -> List[int]:
+    a, _, b = spec.partition("-")
+    lo = max(1, int(a))
+    hi = min(n, int(b) if b else lo)
+    return list(range(lo, hi + 1))
+
+
 CLAUDE_TOOLS = [workspace_status, use_workspace, find_papers, add_papers, get_paper,
-                submit_extraction, compare_papers, submit_insight, list_insights]
+                submit_extraction, compare_papers, check_novelty, submit_insight,
+                list_insights]
