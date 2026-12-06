@@ -1,2 +1,9 @@
 .env
 __pycache__
+
+# Frontend dependencies (install with npm ci)
+frontend/node_modules/
+
+# Local analyst run logs
+storage/analyst.log
+storage/analyst.err
