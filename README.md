@@ -184,6 +184,17 @@ MCP client (Claude Desktop, the Agent SDK, etc.) at it:
 { "command": "/path/to/.venv/Scripts/python.exe", "args": ["-m", "layer4", "serve"] }
 ```
 
+## Tests
+
+Offline unit tests (no API keys, no network) cover the vector store search,
+cross-source dedup in the Layer 1 coordinator, and validation of the LLM's
+extraction JSON:
+
+```bash
+pip install -r requirements.txt pytest
+python -m pytest tests
+```
+
 ## Conventions (all layers)
 
 - Plain dataclasses, a `Config` class, a `python -m <layer>` CLI, logging, and
