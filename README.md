@@ -3,7 +3,7 @@
 A modular pipeline that ingests AI research papers, extracts their scientific
 content, makes the corpus semantically searchable, builds a knowledge graph,
 and runs analytical agents over it to surface contradictions, synergies,
-research gaps, and weighed evidence. See [`ref.md`](ref.md) for the concept.
+research gaps, and weighed evidence.
 
 The guiding principle throughout: **code orchestrates, models judge.** Control
 flow is deterministic Python; LLMs/embeddings are called only where genuine
@@ -11,23 +11,23 @@ judgement is needed, always behind a clear interface with an offline fallback.
 
 ## Architecture
 
-![ProjMnemosyne system architecture: data ingestion, knowledge extraction, embedding & retrieval, knowledge graph, MCP tools, analytical agents, and A2A coordination](image.png)
+![ProjMnemosyne architecture: six layers from data ingestion to agent-to-agent coordination, with the pipeline, web console and autonomous analyst driving them](docs/architecture.svg)
 
-Each layer is a self-contained Python package. The folder number matches the
-`ref.md` §3 section. Layers depend only on the ones above them.
+Each layer is a self-contained Python package, numbered in data-flow order.
+Layers depend only on the ones above them.
 
-| Folder | ref.md | Layer | What it does | Output |
-|--------|--------|-------|--------------|--------|
-| [`layer1/`](layer1/) | §3.1 | Data Ingestion | Fetch + dedupe papers (arXiv / Semantic Scholar / OpenReview), GROBID full text | `storage/metadata.jsonl`, `*.tei.xml` |
-| [`layer2/`](layer2/) | §3.2 | Knowledge Extraction | LLM extracts claims / methods / datasets / results / assumptions / limitations | `storage/extracted.jsonl` |
-| [`layer3-1/`](layer3-1/) | §3.3.1 | Embedding & Retrieval (RAG) | Embed abstracts + units (Voyage), brute-force cosine search | `storage/vectors.npy`, `chunks.jsonl` |
-| [`layer3-2/`](layer3-2/) | §3.3.2 | Knowledge Graph | Papers/Claims/Methods/Datasets/Authors graph with entity resolution | `storage/graph.json` |
-| [`layer4/`](layer4/) | §3.4 | MCP Tool Layer | 5 structured tools over L3-1/L3-2, served over real MCP | (stateless) |
-| [`layer5/`](layer5/) | §3.5 | Analytical Agents | Contradiction / Synergy / Research-Gap / Evidence agents (workflows) | `storage/findings.jsonl` |
-| [`layer6/`](layer6/) | §3.6 | A2A Coordination | Runs all agents on a topic, cross-validates their findings | `storage/reports.jsonl` |
-| [`frontend/`](frontend/) | — | Web console | Vue 3 + Vite single-page app (overview dashboard, search/graph/agents/insights views, live analyst control) served by a stdlib HTTP server over Layers 4–6 + the analyst | (serves HTTP) |
-| [`pipeline/`](pipeline/) | — | Orchestrator | Runs every layer end-to-end, then launches the frontend | (drives the above) |
-| [`analyst/`](analyst/) | — | Autonomous analyst | Self-directed loop: picks targets, runs the agents, banks ranked insights | `storage/insights.jsonl` |
+| Folder | Layer | What it does | Output |
+|--------|-------|--------------|--------|
+| [`layer1/`](layer1/) | Data Ingestion | Fetch + dedupe papers (arXiv / Semantic Scholar / OpenReview), GROBID full text | `storage/metadata.jsonl`, `*.tei.xml` |
+| [`layer2/`](layer2/) | Knowledge Extraction | LLM extracts claims / methods / datasets / results / assumptions / limitations | `storage/extracted.jsonl` |
+| [`layer3-1/`](layer3-1/) | Embedding & Retrieval (RAG) | Embed abstracts + units (Voyage), brute-force cosine search | `storage/vectors.npy`, `chunks.jsonl` |
+| [`layer3-2/`](layer3-2/) | Knowledge Graph | Papers/Claims/Methods/Datasets/Authors graph with entity resolution | `storage/graph.json` |
+| [`layer4/`](layer4/) | MCP Tool Layer | 5 structured tools over L3-1/L3-2, served over real MCP | (stateless) |
+| [`layer5/`](layer5/) | Analytical Agents | Contradiction / Synergy / Research-Gap / Evidence agents (workflows) | `storage/findings.jsonl` |
+| [`layer6/`](layer6/) | A2A Coordination | Runs all agents on a topic, cross-validates their findings | `storage/reports.jsonl` |
+| [`frontend/`](frontend/) | Web console | Vue 3 + Vite single-page app (overview dashboard, search/graph/agents/insights views, live analyst control) served by a stdlib HTTP server over Layers 4–6 + the analyst | (serves HTTP) |
+| [`pipeline/`](pipeline/) | Orchestrator | Runs every layer end-to-end, then launches the frontend | (drives the above) |
+| [`analyst/`](analyst/) | Autonomous analyst | Self-directed loop: picks targets, runs the agents, banks ranked insights | `storage/insights.jsonl` |
 
 Data flows **down** the table; every layer reads the append-only JSONL the
 previous layers wrote in `storage/`.
@@ -54,13 +54,13 @@ change the UI source do you need to rebuild:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run build        # regenerates frontend/dist/ that the server serves
 ```
 
 ### API keys (`.env`)
 
-Copy [`.env.example`](.env.example) to `.env` and fill in:
+Create a `.env` file at the project root:
 
 ```ini
 HF_TOKEN=hf_...          # Layer 2 extraction + Layer 4/5 reasoning (HF Inference)
