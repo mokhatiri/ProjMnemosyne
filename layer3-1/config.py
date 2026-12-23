@@ -7,6 +7,8 @@ __init__ sets every knob, reading the environment where it makes sense.
 
 import os
 
+from mnemosyne_paths import storage_root
+
 
 class Config:
     """All settings for the embedding & retrieval pipeline."""
@@ -33,7 +35,7 @@ class Config:
         self.fake_dim = 256
 
         # --- storage (same layout/conventions as Layers 1 and 2) ----------------
-        self.local_storage_path = "./storage"
+        self.local_storage_path = storage_root()
         self.metadata_filename = "metadata.jsonl"     # input, from Layer 1
         self.extracted_filename = "extracted.jsonl"   # input, from Layer 2
         self.vectors_filename = "vectors.npy"         # output: the vectors

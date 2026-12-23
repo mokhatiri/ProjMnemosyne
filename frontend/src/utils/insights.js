@@ -27,7 +27,8 @@ export function scoreBreakdown(d) {
   const realBonus = d.stub ? 0 : 2
   const calculated = confidenceScore + paperScore + realBonus
   const shown = Number.isFinite(Number(d._score)) ? Number(d._score) : calculated
-  return { confidence, confidenceScore, papers, paperScore, realBonus, shown }
+  const trust = Number.isFinite(d._trust) ? d._trust : 1
+  return { confidence, confidenceScore, papers, paperScore, realBonus, trust, shown }
 }
 
 function firstText(items, field, limit = 2) {
@@ -106,6 +107,8 @@ export function plainInsight(d) {
     const rationale = details.rationale ? ` ${details.rationale}` : ''
     return `This is a proposed research direction for "${topic}".${rationale}`
   }
+  if (d.kind === 'bridge')
+    return `${details.idea || d.summary} What is new: ${details.novelty || 'not recorded'}`
   if (details.summary) return details.summary
   return d.summary || 'No summary was recorded for this insight.'
 }
@@ -118,5 +121,7 @@ export function scoreNarrative(d, parts) {
   const stubText = d.stub
     ? 'it came from the offline stub, so it gets no real-reasoning bonus'
     : 'it came from the real reasoning path, adding 2 points'
-  return `This is a ${level} score because confidence is ${parts.confidence} (${fmt(parts.confidenceScore)} point(s)), ${paperText}, and ${stubText}.`
+  const trustText = parts.trust === 1 ? '' : ` Your right/wrong marks on this agent multiply it by ${fmt(parts.trust)}.`
+  if (d._mark === 'wrong') return 'You marked this insight wrong, so it is ranked last.'
+  return `This is a ${level} score because confidence is ${parts.confidence} (${fmt(parts.confidenceScore)} point(s)), ${paperText}, and ${stubText}.${trustText}`
 }

@@ -34,6 +34,7 @@ from huggingface_hub import InferenceClient
 from huggingface_hub.errors import HfHubHTTPError, InferenceTimeoutError
 
 from .config import Config
+from .grounding import check_quote
 from .tei_parser import TeiSection
 from .models import (
     ASSUMPTION_BASES, CLAIM_TYPES, CONFIDENCE_LEVELS, METHOD_ROLES,
@@ -508,6 +509,9 @@ class Extractor:
             return None
 
         merged = self._merge_units(parts)
+        text = "\n".join([abstract, *(s.text for s in sections)])
+        for claim in merged["claims"]:      # did the model quote, or invent?
+            claim.quote_check = check_quote(claim.evidence, text)
         return ExtractedPaper(
             paper_id=paper_id,
             title=title,

@@ -1,5 +1,6 @@
 """OpenReview source: API v2 notes for a venue mapped to Paper records."""
 
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 from ..base_fetcher import BaseFetcher
@@ -9,12 +10,10 @@ from ..models import Paper
 class OpenReviewFetcher(BaseFetcher):
     source_name = "openreview"
 
-    def fetch(self, query: str, limit: int = 50, **kwargs) -> List[Paper]:
+    def fetch(self, query: str, limit: int = 50, start: int = 0, **kwargs) -> List[Paper]:
         """`query` is a venue id, e.g. 'ICLR.cc/2024/Conference'."""
-        resp = self._get(f"{self.config.openreview_api_endpoint}/notes",
-                         params={"content.venueid": query, "limit": limit})
-        if resp is None:
-            return []
+        resp = self._query(f"{self.config.openreview_api_endpoint}/notes",
+                           params={"content.venueid": query, "limit": limit, "offset": start})
         return [self._note_to_paper(note) for note in resp.json().get("notes", [])]
 
     # helper to convert OpenReview's note format to our Paper dataclass
@@ -38,6 +37,9 @@ class OpenReviewFetcher(BaseFetcher):
             abstract=val("abstract") or "",
             authors=authors,
             categories=val("keywords") or [],
-            published=str(note.get("cdate")) if note.get("cdate") else None,
+            # cdate is epoch milliseconds; as a plain string its first four digits
+            # were read downstream as the year ("1697")
+            published=(datetime.fromtimestamp(note["cdate"] / 1000, timezone.utc).date().isoformat()
+                       if note.get("cdate") else None),
             pdf_url=pdf,
         )

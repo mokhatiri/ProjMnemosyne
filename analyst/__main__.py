@@ -9,6 +9,7 @@ The hands-off analysis loop over the corpus. Build the corpus first
     python -m analyst run --grow 2              # also fetch 2 new papers each generation
     python -m analyst run --offline             # stub reasoner (no HF_TOKEN)
     python -m analyst insights --top 15         # show the highest-ranked insights so far
+    python -m analyst mark <id> wrong           # your verdict; ranks its agent down
     python -m analyst status                    # progress + pending work
 
 It self-selects what to analyze from the knowledge graph, accumulates ranked
@@ -28,6 +29,8 @@ try:
 except ImportError:
     pass
 
+from research import bank
+
 from .config import Config
 from .engine import AnalysisEngine
 
@@ -41,41 +44,31 @@ def cmd_run(args) -> None:
         iterations=args.iterations, interval=args.interval, grow=args.grow)
 
 
-def _load_insights(config: Config) -> list:
-    import os
-    if not os.path.exists(config.insights_path):
-        return []
-    out = []
-    with open(config.insights_path, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if line:
-                try:
-                    out.append(json.loads(line))
-                except json.JSONDecodeError:
-                    pass
-    return out
-
-
 def cmd_insights(args) -> None:
-    config = Config()
-    insights = _load_insights(config)
-    insights.sort(key=lambda d: d.get("_score", 0), reverse=True)
+    insights = bank.load()
     shown = insights[: args.top]
     print(f"\n=== top {len(shown)} of {len(insights)} banked insight(s) ===")
     for d in shown:
         flag = " [stub]" if d.get("stub") else ""
+        flag += f" [outdated: {d['_outdated']}]" if d.get("_outdated") else ""
+        flag += f" [you: {d['_mark']}]" if d.get("_mark") else ""
         print(f"\n[{d.get('_score')}] [{d['kind']}] {d['confidence']}{flag} "
               f"(gen {d.get('_first_seen_generation')})")
+        print(f"  {d['id']}")
         print(f"  {d['summary']}")
         prov = [p for p in d.get("provenance", []) if p]
         if prov:
             print(f"  provenance: {', '.join(prov)}")
 
 
+def cmd_mark(args) -> None:
+    out = bank.mark(args.insight_id, None if args.mark == "clear" else args.mark, args.note)
+    print(f"{args.insight_id}: {args.mark}" if out["ok"] else out["error"])
+
+
 def cmd_status(args) -> None:
     config = Config()
-    insights = _load_insights(config)
+    insights = bank.load()
     from . import worklist
     import os
     state = {}
@@ -113,6 +106,11 @@ def parse_args() -> argparse.Namespace:
     i = sub.add_parser("insights", help="show the highest-ranked insights so far")
     i.add_argument("--top", type=int, default=15)
 
+    m = sub.add_parser("mark", help="tell the analyst whether an insight is right")
+    m.add_argument("insight_id")
+    m.add_argument("mark", choices=("right", "wrong", "clear"))
+    m.add_argument("--note", default="")
+
     sub.add_parser("status", help="show progress and pending work")
     return p.parse_args()
 
@@ -120,7 +118,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     args = parse_args()
-    {"run": cmd_run, "insights": cmd_insights, "status": cmd_status}[args.command](args)
+    {"run": cmd_run, "insights": cmd_insights, "status": cmd_status,
+     "mark": cmd_mark}[args.command](args)
 
 
 if __name__ == "__main__":

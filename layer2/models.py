@@ -33,6 +33,9 @@ class Claim:
     evidence: str = ""              # short supporting snippet from the paper text
     confidence: str = "explicit"    # "explicit" (stated outright) | "implied" (inferred)
     section: Optional[str] = None   # TEI section heading the claim came from
+    # is `evidence` literally in the paper? "verified" | "not_found" | "no_quote"
+    # | "no_text", set by code (research/grounding.py); "" = never checked
+    quote_check: str = ""
 
 
 @dataclass

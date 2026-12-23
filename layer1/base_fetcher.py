@@ -7,6 +7,7 @@ Each source is a concrete subclass that only implements fetch().
 """
 
 import os
+import re
 import json
 import time
 import hashlib
@@ -26,6 +27,16 @@ from .models import Paper
 logger = logging.getLogger(__name__)
 
 
+class FetchError(RuntimeError):
+    """A source could not be queried. Distinct from an empty result on purpose:
+    "the search failed" must never read as "no such papers exist"."""
+
+
+def pdf_location(url: str) -> str:
+    """Where a program should download a PDF from."""
+    return re.sub(r"^https?://(www\.)?arxiv\.org/", "https://export.arxiv.org/", url)
+
+
 # abstract base: everything common to every source lives here
 # ABC : abstract base class from the abc module
 class BaseFetcher(ABC):
@@ -34,6 +45,7 @@ class BaseFetcher(ABC):
 
     def __init__(self, config: Config):
         self.config = config
+        self.last_error = ""  # why the last _get gave up
         self.session = requests.Session() # for faster HTTP and shared headers
         self.session.headers.update({"User-Agent": config.user_agent})
         os.makedirs(config.local_storage_path, exist_ok=True) # ensure storage dir exists
@@ -45,26 +57,45 @@ class BaseFetcher(ABC):
         raise NotImplementedError
 
     # --- low-level HTTP with retry/backoff ---
-    def _get(self, url: str, **kwargs) -> Optional[requests.Response]:
+    def _query(self, url: str, **kwargs) -> requests.Response:
+        """_get for searches: raises FetchError instead of returning None."""
+        resp = self._get(url, **kwargs)
+        if resp is None:
+            raise FetchError(f"{self.source_name}: {self.last_error}")
+        return resp
+
+    def _wait_before(self, attempt: int, retry_after: Optional[str]) -> int:
+        """Seconds to wait after failed attempt n (Retry-After may be a date,
+        in which case our own backoff applies)."""
+        if retry_after and retry_after.isdigit():
+            return min(int(retry_after), self.config.max_backoff)
+        return min(self.config.backoff_base * 3 ** (attempt - 1), self.config.max_backoff)
+
+    def _get(self, url: str, attempts: Optional[int] = None, **kwargs) -> Optional[requests.Response]:
         print("----------------------------------------") # separator for readability in logs
         print("getting URL:", url, "...") # log the URL being fetched
+        attempts = attempts or self.config.max_retries
         kwargs.setdefault("timeout", self.config.request_timeout) # default timeout for all requests
 
         # we keep attemting till max_retries, with incremental backoff for rate limits and server errors
-        for attempt in range(1, self.config.max_retries + 1):
+        for attempt in range(1, attempts + 1):
             try:
                 resp = self.session.get(url, **kwargs) # passed
                 print("got response with status code:", resp.status_code) # log the status code of the response
             except requests.RequestException as exc: # exceptions from requests
 
                 logger.warning("GET %s failed (attempt %d): %s", url, attempt, exc) # put a warning in the logs with the URL, attempt number and exception message
-                time.sleep(2 ** attempt) # incremental backoff: 2s, 4s, 8s, ...
+                self.last_error = f"{type(exc).__name__} for {url}"
+                if attempt < attempts:
+                    time.sleep(self._wait_before(attempt, None))
                 continue
 
             if resp.status_code == 429 or resp.status_code >= 500: # handle rate limits and server errors with backoff
-                wait = int(resp.headers.get("Retry-After", 2 ** attempt)) # use Retry-After header if provided, otherwise exponential backoff
-                logger.warning("GET %s -> %d, backing off %ds", url, resp.status_code, wait) # log the status code and backoff time
-                time.sleep(wait)
+                self.last_error = f"HTTP {resp.status_code} after {attempt} attempt(s)"
+                if attempt < attempts:
+                    wait = self._wait_before(attempt, resp.headers.get("Retry-After"))
+                    logger.warning("GET %s -> %d, backing off %ds", url, resp.status_code, wait) # log the status code and backoff time
+                    time.sleep(wait)
                 continue
 
             if resp.ok:
@@ -72,12 +103,13 @@ class BaseFetcher(ABC):
                 print("----------------------------------------") # separator for readability in logs
                 return resp # return on success
 
+            self.last_error = f"HTTP {resp.status_code}: {resp.text[:120]}"
             print(f"GET {url} -> {resp.status_code}: {resp.text[:200]}") # log other HTTP errors with status code and response snippet
             logger.error("GET %s -> %d: %s", url, resp.status_code, resp.text[:200]) # log other HTTP errors with status code and response snippet
             print("----------------------------------------") # separator for readability in logs
             return None # for non-retryable errors we return None immediately
 
-        print(f"failed to GET URL after {self.config.max_retries} attempts: {url}") # log the final failure after exhausting retries
+        print(f"failed to GET URL after {attempts} attempts: {url}") # log the final failure after exhausting retries
         print("----------------------------------------") # separator for readability in logs
         return None # after exhausting retries we return None
 
@@ -98,7 +130,9 @@ class BaseFetcher(ABC):
         responsible for deleting it after extraction (see ingest())."""
         print("----------------------------------------") # separator for readability in logs
         print("storing PDF from URL:", pdf_url) # log the PDF URL being stored
-        resp = self._get(pdf_url, stream=True)
+        # arXiv asks programs to use export.arxiv.org; a missing PDF is survivable,
+        # so it gets two tries, not the full backoff of a search
+        resp = self._get(pdf_location(pdf_url), attempts=2, stream=True)
         if resp is None:
             print("failed to fetch PDF from URL:", pdf_url) # log the failure to fetch the PDF
             print("----------------------------------------") # separator for readability in logs

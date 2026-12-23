@@ -7,6 +7,8 @@ sets every knob, reading the environment where it makes sense. No framework.
 
 import os
 
+from mnemosyne_paths import storage_root
+
 
 class Config:
     """All settings for the knowledge-extraction pipeline."""
@@ -44,7 +46,7 @@ class Config:
         self.max_validation_retries = 1
 
         # --- storage (same layout/conventions as Layer 1) ----------------------
-        self.local_storage_path = "./storage"
+        self.local_storage_path = storage_root()
         self.metadata_filename = "metadata.jsonl"    # input, written by Layer 1
         self.extracted_filename = "extracted.jsonl"  # output, append-only JSONL
 

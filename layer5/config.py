@@ -11,13 +11,15 @@ HF-call settings here mirror Layer 4's.
 
 import os
 
+from mnemosyne_paths import storage_root
+
 
 class Config:
     """All settings for the analytical-agent layer."""
 
     def __init__(self):
         # --- output (append-only, like every other layer's sink) --------------
-        self.local_storage_path = "./storage"
+        self.local_storage_path = storage_root()
         self.findings_filename = "findings.jsonl"   # one Finding per line
 
         # --- LLM for synergy / evidence reasoning -----------------------------

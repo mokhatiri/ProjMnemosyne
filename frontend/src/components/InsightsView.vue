@@ -11,6 +11,7 @@
           <option value="gap">gap</option>
           <option value="contradiction">contradiction</option>
           <option value="hypothesis">hypothesis</option>
+          <option value="bridge">bridge</option>
         </select>
 
         <select v-model="confidence">
@@ -64,6 +65,10 @@
           v-if="insight.stub"
           class="tag stub"
         >stub</span>
+        <span
+          v-if="insight._outdated"
+          class="tag stub"
+        >outdated: {{ insight._outdated }}</span>
 
         {{ insight.summary }}
 
@@ -72,6 +77,22 @@
           class="muted"
         >
           provenance: {{ insight.provenance.join(', ') }}
+        </div>
+
+        <div class="marks">
+          <button
+            v-for="m in ['right', 'wrong']"
+            :key="m"
+            type="button"
+            :aria-pressed="insight._mark === m"
+            @click="setMark(insight, m)"
+          >
+            {{ m }}
+          </button>
+          <span
+            v-if="markError[insight.id]"
+            class="muted"
+          >{{ markError[insight.id] }}</span>
         </div>
 
         <InsightExplanation :insight="insight" />
@@ -83,6 +104,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import InsightExplanation from './InsightExplanation.vue'
+import { markInsight } from '../composables/useApi'
 
 const props = defineProps({
   data: Object
@@ -91,6 +113,17 @@ const props = defineProps({
 const kind = ref('all')
 const confidence = ref('all')
 const minScore = ref(0)
+
+const markError = ref({})
+
+// Pressing the active mark clears it. The new ranking shows on the next load,
+// so rows don't jump while you are going through them.
+async function setMark(insight, m) {
+  const next = insight._mark === m ? null : m
+  const res = await markInsight(insight.id, next).catch(() => ({ error: 'could not save' }))
+  markError.value[insight.id] = res.ok ? '' : res.error
+  if (res.ok) insight._mark = next
+}
 
 function reset() {
   kind.value = 'all'

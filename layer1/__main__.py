@@ -8,7 +8,7 @@ the same paper, then run each through the per-paper ingest pipeline
 Run from the project root (the folder containing `layer1/`):
 
     python -m layer1                       # multi-source fetch + dedup, metadata only
-    python -m layer1 --ingest 2            # also full-ingest the first 2 papers (PDF+GROBID)
+    python -m layer1 --ingest 2            # full-ingest 2 papers NOT stored yet (PDF+GROBID)
     python -m layer1 --sources arxiv       # restrict to specific sources
     python -m layer1 --limit 10 --ingest 1
 
@@ -18,7 +18,11 @@ gracefully, and stores metadata.
 """
 
 import argparse
+import json
 import logging
+import os
+import sys
+from dataclasses import fields
 
 # Load API tokens from a .env file in the project root if present, so secrets
 # (HF_TOKEN, VOYAGE_API_KEY, S2_API_KEY) can live there instead of being
@@ -34,6 +38,7 @@ except ImportError:
 
 from .config import Config
 from .coordinator import FetchCoordinator
+from .models import Paper
 from .fetchers import ArxivFetcher, SemanticScholarFetcher, OpenReviewFetcher
 
 # Per-source query strings. Each source speaks a different query language
@@ -69,7 +74,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--ingest", type=int, default=0, metavar="N",
-        help="Fully ingest the first N papers (download PDF + GROBID extract + store). "
+        help="Fully ingest N papers that are not in the corpus yet, paging past known "
+             "ones (download PDF + GROBID extract + store). "
              "Default 0 = metadata only, no PDF downloads.",
     )
     parser.add_argument(
@@ -78,7 +84,22 @@ def parse_args() -> argparse.Namespace:
              "or --query semantic_scholar='diffusion models'. Repeatable; sources "
              "left unspecified keep their default query.",
     )
+    parser.add_argument(
+        "--sort", choices=("submittedDate", "relevance"), default="submittedDate",
+        help="arXiv order: newest first (default) or best match for the query.",
+    )
     return parser.parse_args()
+
+
+def stored_papers(config: Config):
+    """Papers already in the corpus, so ingestion can skip them."""
+    path = os.path.join(config.local_storage_path, "metadata.jsonl")
+    if not os.path.exists(path):
+        return []
+    names = {f.name for f in fields(Paper)}
+    with open(path, encoding="utf-8") as fh:
+        return [Paper(**{k: v for k, v in json.loads(line).items() if k in names})
+                for line in fh if line.strip()]
 
 
 def resolve_queries(sources, overrides):
@@ -108,15 +129,26 @@ def main() -> None:
     # --- 1. Fan-out fetch + dedup/merge across sources (ref.md §3.1) ---
     # `limit` covers S2/OpenReview; `max_results` covers arXiv. Passing both is
     # harmless because each fetcher only reads the kwargs it understands.
-    papers = coordinator.fetch_all(queries, limit=args.limit, max_results=args.limit)
-    print(f"\n=== Fetched & merged {len(papers)} unique papers "
-          f"from {', '.join(args.sources)} ===")
+    if args.ingest > 0:
+        papers = coordinator.fetch_new(queries, stored_papers(config), want=args.ingest,
+                                       page=max(args.limit, args.ingest), sort_by=args.sort)
+        print(f"\n=== Found {len(papers)} paper(s) not in the corpus yet "
+              f"from {', '.join(args.sources)} ===")
+    else:
+        papers = coordinator.fetch_all(queries, limit=args.limit, max_results=args.limit,
+                                       sort_by=args.sort)
+        print(f"\n=== Fetched & merged {len(papers)} unique papers "
+              f"from {', '.join(args.sources)} ===")
+    for source, why in coordinator.failures.items():
+        print(f"!! {source} could not be searched ({why}); this is NOT an empty result")
     for p in papers:
         also = p.extra.get("also_seen_in")
         seen = f"  (also in: {', '.join(also)})" if also else ""
         print(f"\n{p.paper_id} - {p.title}{seen}\n  {p.abstract[:100]} ...")
 
     # --- 2. Per-paper ingest pipeline (store_pdf -> extract -> store_metadata) ---
+    if coordinator.failures and not papers:
+        sys.exit(1)
     if args.ingest <= 0:
         print("\n(skip ingestion: re-run with --ingest N to download PDFs and "
               "extract full text)")
@@ -125,7 +157,7 @@ def main() -> None:
     # ingest() needs a fetcher instance (it owns the HTTP session / storage).
     # Any registered fetcher works; the pipeline itself is source-agnostic.
     worker = coordinator.get(args.sources[0])
-    to_ingest = papers[: args.ingest]
+    to_ingest = papers
     print(f"\n=== Ingesting {len(to_ingest)} papers "
           f"(PDF download + GROBID extraction + metadata store) ===")
     for p in to_ingest:

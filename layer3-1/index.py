@@ -122,7 +122,7 @@ def build_chunks(paper: dict, extracted: Optional[dict]) -> List[Chunk]:
     unit_specs = [
         ("claims", "claim",
          lambda u: u["statement"],
-         ("claim_type", "confidence", "evidence", "section")),
+         ("claim_type", "confidence", "evidence", "quote_check", "section")),
         ("methods", "method",
          lambda u: f"{u['name']}: {u['description']}" if u.get("description") else u["name"],
          ("name", "role", "section")),

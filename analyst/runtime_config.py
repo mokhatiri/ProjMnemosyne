@@ -22,7 +22,9 @@ Design notes
 import os
 import json
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
+
+from mnemosyne_paths import storage_root
 
 logger = logging.getLogger(__name__)
 
@@ -48,11 +50,11 @@ DEFAULTS: Dict[str, Any] = {
 ALL_SOURCES = list(DEFAULT_QUERIES)
 
 
-def _path(storage_path: str = "./storage") -> str:
-    return os.path.join(storage_path, "analyst_config.json")
+def _path(storage_path: Optional[str] = None) -> str:
+    return os.path.join(storage_path or storage_root(), "analyst_config.json")
 
 
-def load(storage_path: str = "./storage") -> Dict[str, Any]:
+def load(storage_path: Optional[str] = None) -> Dict[str, Any]:
     """Return the persisted config merged over the defaults (defaults if absent)."""
     cfg = {**DEFAULTS, "queries": dict(DEFAULT_QUERIES)}
     path = _path(storage_path)
@@ -68,19 +70,19 @@ def load(storage_path: str = "./storage") -> Dict[str, Any]:
     return cfg
 
 
-def save(cfg: Dict[str, Any], storage_path: str = "./storage") -> Dict[str, Any]:
+def save(cfg: Dict[str, Any], storage_path: Optional[str] = None) -> Dict[str, Any]:
     """Persist a (sanitised) config and return what was written."""
-    clean = sanitise(cfg)
-    os.makedirs(storage_path, exist_ok=True)
+    clean = sanitise(cfg, storage_path)
+    os.makedirs(storage_path or storage_root(), exist_ok=True)
     with open(_path(storage_path), "w", encoding="utf-8") as fh:
         json.dump(clean, fh, indent=2)
     return clean
 
 
-def sanitise(cfg: Dict[str, Any]) -> Dict[str, Any]:
+def sanitise(cfg: Dict[str, Any], storage_path: Optional[str] = None) -> Dict[str, Any]:
     """Coerce/clamp an incoming (possibly partial, possibly hostile) config dict
     into a complete, well-typed one. Unknown keys are dropped."""
-    base = load()  # start from current-persisted-or-default, then overlay
+    base = load(storage_path)  # start from current-persisted-or-default, then overlay
 
     def _int(key, lo, hi):
         try:

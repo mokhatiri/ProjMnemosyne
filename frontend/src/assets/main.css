@@ -822,6 +822,28 @@ code {
 .score-parts li { margin: 2px 0; }
 .score-parts li::marker { color: var(--accent); }
 
+.marks {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.marks button {
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--chip);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    box-shadow: none;
+}
+
+.marks button[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
 .llm-action {
     margin-top: 12px;
     background: var(--chip);

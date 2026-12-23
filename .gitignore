@@ -1,5 +1,8 @@
 .env
 __pycache__
+storage/eval/
+storage/workspaces/*/pdfs/
+storage/workspaces/*/sources/
 
 # Frontend dependencies (install with npm ci)
 frontend/node_modules/

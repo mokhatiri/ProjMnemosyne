@@ -13,13 +13,15 @@ and keeping them decoupled means a graph build never depends on 3-1's state.
 
 import os
 
+from mnemosyne_paths import storage_root
+
 
 class Config:
     """All settings for the knowledge-graph build & query pipeline."""
 
     def __init__(self):
         # --- storage (shared with every other layer) --------------------------
-        self.local_storage_path = "./storage"
+        self.local_storage_path = storage_root()
         self.metadata_filename = "metadata.jsonl"     # input, from Layer 1
         self.extracted_filename = "extracted.jsonl"   # input, from Layer 2
         self.graph_filename = "graph.json"            # output: node-link graph

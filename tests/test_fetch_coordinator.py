@@ -94,3 +94,30 @@ def test_fetch_all_routes_queries_and_survives_a_failing_source():
     assert arxiv.queries == ["q-arxiv"]
     assert s2.queries == ["q-s2"]
     assert len(result) == 1
+
+
+class PagedFetcher(StubFetcher):
+    """Serves a long result list page by page, like the real APIs."""
+
+    def fetch(self, query, max_results=10, start=0, **kwargs):
+        super().fetch(query)
+        return self.papers[start:start + max_results]
+
+
+def paper(n, version=1):
+    return Paper(source="arxiv", source_id=f"2401.{n:05d}v{version}", title=f"Paper {n}")
+
+
+def test_fetch_new_pages_past_stored_papers():
+    src = PagedFetcher("arxiv", [paper(n, version=2) for n in range(12)])
+    coordinator = FetchCoordinator([src])
+    got = coordinator.fetch_new({"arxiv": "q"}, stored=[paper(n) for n in range(7)], want=3, page=5)
+    assert [p.title for p in got] == ["Paper 7", "Paper 8", "Paper 9"]
+    # nothing new left: stops at the end of the results
+    assert coordinator.fetch_new({"arxiv": "q"}, stored=src.papers, want=3, page=5) == []
+
+
+def test_failed_source_is_reported_not_read_as_empty():
+    coordinator = FetchCoordinator([StubFetcher("arxiv", error=RuntimeError("HTTP 429"))])
+    assert coordinator.fetch_new({"arxiv": "q"}, stored=[], want=3) == []
+    assert coordinator.failures == {"arxiv": "HTTP 429"}
