@@ -2,3 +2,11 @@
 __pycache__
 storage/eval/
 storage/workspaces/*/pdfs/
+storage/workspaces/*/sources/
+
+# Frontend dependencies (install with npm ci)
+frontend/node_modules/
+
+# Local analyst run logs
+storage/analyst.log
+storage/analyst.err

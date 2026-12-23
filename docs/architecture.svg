@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="860" viewBox="0 0 1260 860" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>ProjMnemosyne architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a16207"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .layer { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+      .num { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .name { font-size: 18px; font-weight: 650; fill: #0f172a; }
+      .pkg { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 13px; font-weight: 400; fill: #64748b; }
+      .desc { font-size: 13.5px; fill: #334155; }
+      .chip { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+      .chiptxt { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 11.5px; fill: #0f172a; }
+      .out { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 12px; fill: #64748b; }
+      .ext { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 4 3; }
+      .exttxt { font-size: 12.5px; fill: #475569; }
+      .side { fill: #fefce8; stroke: #eab308; stroke-width: 1.5; }
+      .sidetitle { font-size: 13px; font-weight: 700; fill: #a16207; letter-spacing: 0.06em; }
+      .flow { stroke: #64748b; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #a16207; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrowy); }
+      .h1 { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 14px; fill: #64748b; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1260" height="860" rx="16"/>
+  <text class="h1" x="40" y="48">ProjMnemosyne</text>
+  <text class="sub" x="40" y="72">Research papers in, cross-validated findings out. Code orchestrates, models judge.</text>
+  <text class="sidetitle" x="40" y="108">EXTERNAL</text>
+  <rect class="ext" x="40" y="122" width="150" height="72" rx="8"/>
+  <text class="exttxt" x="54" y="144">arXiv</text>
+  <text class="exttxt" x="54" y="162">Semantic Scholar</text>
+  <text class="exttxt" x="54" y="180">OpenReview · GROBID</text>
+  <path class="flow" d="M190,158 L228,158"/>
+  <rect class="layer" x="232" y="118" width="700" height="80" rx="10"/>
+  <rect x="248" y="134" width="26" height="22" rx="6" fill="#2563eb"/><text class="num" x="261" y="150" text-anchor="middle">1</text>
+  <text class="name" x="286" y="151">Data ingestion<tspan class="pkg" dx="10">layer1/</tspan></text>
+  <text class="out" x="920" y="151" text-anchor="end">metadata.jsonl · *.tei.xml</text>
+  <text class="desc" x="248" y="182">Fetches from three sources concurrently and merges duplicates by DOI, arXiv id or title</text>
+  <path class="flow" d="M582,198 L582,222"/>
+  <rect class="ext" x="40" y="230" width="150" height="72" rx="8"/>
+  <text class="exttxt" x="54" y="252">Hugging Face</text>
+  <text class="exttxt" x="54" y="270">Inference (open LLM)</text>
+  <path class="flow" d="M190,266 L228,266"/>
+  <rect class="layer" x="232" y="226" width="700" height="80" rx="10"/>
+  <rect x="248" y="242" width="26" height="22" rx="6" fill="#7c3aed"/><text class="num" x="261" y="258" text-anchor="middle">2</text>
+  <text class="name" x="286" y="259">Knowledge extraction<tspan class="pkg" dx="10">layer2/</tspan></text>
+  <text class="out" x="920" y="259" text-anchor="end">extracted.jsonl</text>
+  <text class="desc" x="248" y="290">An LLM turns full text into validated claims, methods, datasets, results, assumptions, limitations</text>
+  <path class="flow" d="M403,306 L403,330"/>
+  <path class="flow" d="M761,306 L761,330"/>
+  <rect class="ext" x="40" y="338" width="150" height="72" rx="8"/>
+  <text class="exttxt" x="54" y="360">Voyage AI</text>
+  <text class="exttxt" x="54" y="378">embeddings</text>
+  <path class="flow" d="M190,374 L228,374"/>
+  <rect class="layer" x="232" y="334" width="342" height="100" rx="10"/>
+  <rect x="248" y="350" width="40" height="22" rx="6" fill="#0891b2"/><text class="num" x="268" y="366" text-anchor="middle">3.1</text>
+  <text class="name" x="300" y="367">Retrieval<tspan class="pkg" dx="10">layer3-1/</tspan></text>
+  <text class="desc" x="248" y="396">Embeds abstracts and units;</text>
+  <text class="desc" x="248" y="414">filtered cosine search in numpy</text>
+  <text class="out" x="562" y="424" text-anchor="end">vectors.npy</text>
+  <rect class="layer" x="590" y="334" width="342" height="100" rx="10"/>
+  <rect x="606" y="350" width="40" height="22" rx="6" fill="#0891b2"/><text class="num" x="626" y="366" text-anchor="middle">3.2</text>
+  <text class="name" x="658" y="367">Knowledge graph<tspan class="pkg" dx="10">layer3-2/</tspan></text>
+  <text class="desc" x="606" y="396">Papers, claims, methods, datasets,</text>
+  <text class="desc" x="606" y="414">authors, with entity resolution</text>
+  <text class="out" x="920" y="424" text-anchor="end">graph.json</text>
+  <path class="flow" d="M403,434 L403,458"/>
+  <path class="flow" d="M761,434 L761,458"/>
+  <rect class="layer" x="232" y="462" width="700" height="100" rx="10"/>
+  <rect x="248" y="478" width="26" height="22" rx="6" fill="#059669"/><text class="num" x="261" y="494" text-anchor="middle">4</text>
+  <text class="name" x="286" y="495">MCP tool layer<tspan class="pkg" dx="10">layer4/</tspan></text>
+  <text class="out" x="920" y="495" text-anchor="end">served over MCP (stdio)</text>
+  <rect class="chip" x="248" y="514" width="98" height="28" rx="6"/><text class="chiptxt" x="297" y="533" text-anchor="middle">search_papers</text>
+  <rect class="chip" x="352" y="514" width="129" height="28" rx="6"/><text class="chiptxt" x="416" y="533" text-anchor="middle">find_related_work</text>
+  <rect class="chip" x="487" y="514" width="114" height="28" rx="6"/><text class="chiptxt" x="544" y="533" text-anchor="middle">trace_citations</text>
+  <rect class="chip" x="607" y="514" width="159" height="28" rx="6"/><text class="chiptxt" x="686" y="533" text-anchor="middle">detect_contradictions</text>
+  <rect class="chip" x="772" y="514" width="144" height="28" rx="6"/><text class="chiptxt" x="844" y="533" text-anchor="middle">generate_hypotheses</text>
+  <path class="flow" d="M582,562 L582,586"/>
+  <rect class="ext" x="40" y="590" width="150" height="72" rx="8"/>
+  <text class="exttxt" x="54" y="612">HF Inference</text>
+  <text class="exttxt" x="54" y="630">(reasoning) or</text>
+  <text class="exttxt" x="54" y="648">offline stub</text>
+  <path class="flow" d="M190,626 L228,626"/>
+  <rect class="layer" x="232" y="590" width="700" height="100" rx="10"/>
+  <rect x="248" y="606" width="26" height="22" rx="6" fill="#ea580c"/><text class="num" x="261" y="622" text-anchor="middle">5</text>
+  <text class="name" x="286" y="623">Analytical agents<tspan class="pkg" dx="10">layer5/</tspan></text>
+  <text class="out" x="920" y="623" text-anchor="end">findings.jsonl</text>
+  <rect class="chip" x="248" y="642" width="162" height="28" rx="6"/><text class="desc" x="329" y="661" text-anchor="middle">Contradiction</text>
+  <rect class="chip" x="416" y="642" width="162" height="28" rx="6"/><text class="desc" x="498" y="661" text-anchor="middle">Synergy</text>
+  <rect class="chip" x="585" y="642" width="162" height="28" rx="6"/><text class="desc" x="666" y="661" text-anchor="middle">Research gap</text>
+  <rect class="chip" x="754" y="642" width="162" height="28" rx="6"/><text class="desc" x="835" y="661" text-anchor="middle">Evidence aggregation</text>
+  <path class="flow" d="M582,690 L582,714"/>
+  <rect class="layer" x="232" y="718" width="700" height="80" rx="10"/>
+  <rect x="248" y="734" width="26" height="22" rx="6" fill="#dc2626"/><text class="num" x="261" y="750" text-anchor="middle">6</text>
+  <text class="name" x="286" y="751">Agent-to-agent coordination<tspan class="pkg" dx="10">layer6/</tspan></text>
+  <text class="out" x="920" y="751" text-anchor="end">reports.jsonl</text>
+  <text class="desc" x="248" y="782">Runs every agent on a topic and cross-validates their findings into one report</text>
+  <rect class="side" x="956" y="118" width="264" height="680" rx="12"/>
+  <text class="sidetitle" x="976" y="146">DRIVERS</text>
+  <text class="name" x="976" y="250" font-size="16">Pipeline<tspan class="pkg" dx="8">pipeline/</tspan></text>
+  <text class="desc" x="976" y="274">Builds layers 1 to 3 end to end,</text>
+  <text class="desc" x="976" y="292">then launches the console</text>
+  <text class="name" x="976" y="470" font-size="16">Web console<tspan class="pkg" dx="8">frontend/</tspan></text>
+  <text class="desc" x="976" y="494">Vue 3 + Vite app on a stdlib</text>
+  <text class="desc" x="976" y="512">HTTP server: dashboard, search,</text>
+  <text class="desc" x="976" y="530">graph, agents, insights and</text>
+  <text class="desc" x="976" y="548">live analyst control</text>
+  <text class="name" x="976" y="640" font-size="16">Analyst<tspan class="pkg" dx="8">analyst/</tspan></text>
+  <text class="desc" x="976" y="664">Autonomous loop: picks targets</text>
+  <text class="desc" x="976" y="682">from the graph, runs the agents,</text>
+  <text class="desc" x="976" y="700">banks ranked insights</text>
+  <text class="out" x="976" y="724">insights.jsonl</text>
+  <path class="dash" d="M956,266 L936,266"/>
+  <path class="dash" d="M956,486 L936,486"/>
+  <path class="dash" d="M956,640 L936,640"/>
+  <text class="sub" x="40" y="836" font-size="12.5">Every layer appends JSONL under storage/ and reads what the layers above it wrote. Runs without API keys using --fake-embeddings and --offline.</text>
+</svg>
