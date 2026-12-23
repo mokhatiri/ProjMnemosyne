@@ -134,8 +134,10 @@ class ResearchGapAgent(BaseAgent):
 
 
 class EvidenceAggregationAgent(BaseAgent):
-    """Weighs the supporting vs contradicting claims on a proposition/topic and
-    returns a verdict with provenance."""
+    """Weighs what OTHER papers say about a claim (or a topic).
+
+    The model sorts claims into supporting and contradicting; the verdict is then
+    counted in code. The paper a claim comes from is never evidence for it."""
 
     name = "evidence"
     kind = "evidence"
@@ -143,15 +145,22 @@ class EvidenceAggregationAgent(BaseAgent):
     def run(self, topic: Optional[str] = None, k: Optional[int] = None) -> List[Finding]:
         tp = topic or self.default_topic()
         k = k or self.config.default_k
-        res = self.tools.search_units(tp, kind="claim", k=k)
+        hits = self.tools.search_units(tp, kind="claim", k=k * 3)["results"]
+        own = next((h for h in hits if h["text"].strip() == tp.strip()), None)
+        if own:
+            hits = [h for h in hits if h["paper_id"] != own["paper_id"]]
+        hits = self.tools._spread_across_papers(hits, k)
         claims = [{"paper_id": h["paper_id"], "statement": h["text"],
-                   "chunk_id": h["chunk_id"]} for h in res["results"]]
+                   "chunk_id": h["chunk_id"]} for h in hits]
         if not claims:
             logger.info("evidence: no claims found for '%s'", tp)
             return []
         verdict = self.reasoner.weigh_evidence(tp, claims)
         if not verdict:
             return []
+        verdict = {**verdict, **self.count(verdict)}
+        if own:
+            verdict["claim_id"] = own["chunk_id"]
         n_for = len(verdict.get("supporting", []))
         n_against = len(verdict.get("contradicting", []))
         summary = (f"Evidence on '{tp}': {verdict.get('verdict')} "
@@ -162,6 +171,21 @@ class EvidenceAggregationAgent(BaseAgent):
             self.name, "evidence", summary,
             confidence=verdict.get("confidence", "low"), provenance=prov,
             details={"topic": tp, **verdict}, stub=bool(verdict.get("stub")))]
+
+
+    @staticmethod
+    def count(verdict: dict) -> dict:
+        """Verdict and confidence from the number of distinct papers per side
+        (the model's own overall verdict called 17 of 19 topics "supported")."""
+        pro = len({c["paper_id"] for c in verdict.get("supporting", [])})
+        con = len({c["paper_id"] for c in verdict.get("contradicting", [])})
+        if verdict.get("stub"):
+            return {"verdict": "insufficient", "confidence": "low"}
+        if con:
+            return {"verdict": "contested", "confidence": "medium" if pro + con > 2 else "low"}
+        if pro >= 2:
+            return {"verdict": "supported", "confidence": "high" if pro >= 3 else "medium"}
+        return {"verdict": "insufficient", "confidence": "low"}
 
 
 # registry, so the CLI / Layer 6 can run agents by name

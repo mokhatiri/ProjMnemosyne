@@ -4,7 +4,7 @@ import time
 import xml.etree.ElementTree as ET
 from typing import List
 
-from ..base_fetcher import BaseFetcher
+from ..base_fetcher import BaseFetcher, FetchError
 from ..models import Paper
 
 
@@ -14,9 +14,9 @@ class ArxivFetcher(BaseFetcher):
     def fetch(self, query: str, max_results: int = 50, start: int = 0,
               sort_by: str = "submittedDate", **kwargs) -> List[Paper]:
         """`query` is an arXiv search_query, e.g. 'cat:cs.AI AND abs:transformer'.
-        `sort_by` is "submittedDate" (newest first, the corpus-growth default)
-        or "relevance" (what a literature search wants)."""
-        resp = self._get(self.config.arxiv_api_endpoint, params={
+        `sort_by` is "submittedDate" (newest first) or "relevance" (what a
+        literature search wants)."""
+        resp = self._query(self.config.arxiv_api_endpoint, params={
             "search_query": query,
             "start": start,
             "max_results": max_results,
@@ -30,21 +30,20 @@ class ArxivFetcher(BaseFetcher):
         research project needs when it starts from named papers, not a query."""
         if not arxiv_ids:
             return []
-        resp = self._get(self.config.arxiv_api_endpoint, params={
+        resp = self._query(self.config.arxiv_api_endpoint, params={
             "id_list": ",".join(arxiv_ids), "max_results": len(arxiv_ids)})
         return self._parse(resp)
 
     def _parse(self, resp) -> List[Paper]:
         ns = {"atom": "http://www.w3.org/2005/Atom",
               "arxiv": "http://arxiv.org/schemas/atom"}
-        if resp is None:
-            return []
-
         papers: List[Paper] = []
         root = ET.fromstring(resp.text)
         for entry in root.findall("atom:entry", ns):
             arxiv_url = entry.findtext("atom:id", default="", namespaces=ns)
             arxiv_id = arxiv_url.rsplit("/abs/", 1)[-1]  # e.g. 2401.01234v1
+            if "/api/errors" in arxiv_url:   # arXiv reports bad queries as an entry
+                raise FetchError(f"arxiv: {entry.findtext('atom:summary', '', ns).strip()}")
 
             pdf_url = None
             for link in entry.findall("atom:link", ns):

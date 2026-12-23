@@ -12,9 +12,8 @@ project's "code orchestrates, models judge" stance):
      derived from the findings' own structure (provenance, method names, etc.).
 
 The cross-checks implemented:
-  * contradiction x evidence -- a flagged contradiction whose two papers both
-    appear in the topic's aggregated evidence is corroborated (and we attach the
-    evidence verdict).
+  * contradiction x evidence -- a flagged contradiction is corroborated when the
+    evidence agent put its two papers on opposite sides.
   * synergy x gap -- a proposed method combination that involves a method with a
     known coverage gap is noted as potentially addressing that gap too.
 
@@ -75,19 +74,21 @@ class Coordinator:
         gaps = [f for f in findings if f.kind == "gap"]
         out: List[CrossValidation] = []
 
-        # contradiction x evidence: are both conflicting papers in the evidence base?
+        # contradiction x evidence: did the evidence agent, on its own, put the
+        # two papers on opposite sides? (Both merely appearing in the evidence
+        # says nothing: every paper on the topic does.)
         for c in contradictions:
             c_papers = _papers(c.provenance)
             for e in evidences:
-                e_papers = set(e.provenance)
-                if c_papers and c_papers <= e_papers:
+                pro = {x["paper_id"] for x in e.details.get("supporting", [])}
+                con = {x["paper_id"] for x in e.details.get("contradicting", [])}
+                if len(c_papers) == 2 and any(
+                        a in pro and b in con for a, b in (tuple(c_papers), tuple(c_papers)[::-1])):
                     out.append(CrossValidation(
                         type="contradiction_vs_evidence",
-                        note=(f"Both papers in the contradiction also appear in "
-                              f"the aggregated evidence on this topic "
-                              f"(evidence verdict: {e.details.get('verdict')}). "
-                              f"The flagged conflict is corroborated by the "
-                              f"evidence base."),
+                        note=("The evidence agent separately placed these two papers on "
+                              "opposite sides of this topic, so two agents agree on the "
+                              "conflict."),
                         finding_ids=[c.id, e.id], confidence="medium"))
 
         # synergy x gap: does a proposed combination involve a gap method?

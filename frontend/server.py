@@ -15,6 +15,7 @@ handful of JSON endpoints that proxy straight into the layers we built:
     GET /api/analyst/config     -> autonomous analyst: current runtime config
     POST /api/analyst/start|pause|resume|stop|run-now|reset -> lifecycle controls
     POST /api/analyst/config    -> retune pace / sources / per-source queries
+    POST /api/insights/mark    -> {id, mark: "right"|"wrong"|null}: your verdict
     GET /api/health             -> liveness + which layers imported
 
 Everything degrades gracefully without API keys (Layer 4 falls back to keyword
@@ -34,16 +35,13 @@ from dataclasses import asdict, is_dataclass
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from research import bank
+
 from .supervisor import supervisor, WORK_LOCK
 
 logger = logging.getLogger(__name__)
 
 _DIST_DIR = os.path.join(os.path.dirname(__file__), "dist")
-# the autonomous analyst writes ranked insights here (project-root/storage)
-_INSIGHTS_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "storage", "insights.jsonl")
-
 _EXPLAIN_SYSTEM = """\
 You explain AI research-paper insights to beginners.
 
@@ -92,20 +90,6 @@ def _compact_insight(insight: dict) -> dict:
         if isinstance(details.get(key), list):
             details[key] = details[key][:5]
     return data
-
-
-def _load_insights() -> list:
-    insights = []
-    if os.path.exists(_INSIGHTS_PATH):
-        with open(_INSIGHTS_PATH, encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if line:
-                    try:
-                        insights.append(json.loads(line))
-                    except json.JSONDecodeError:
-                        pass
-    return insights
 
 
 def _read_jsonl_latest(path, id_of) -> dict:
@@ -256,6 +240,8 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 "/api/analyst/run-now": lambda: supervisor.run_now(),
                 "/api/analyst/reset": lambda: supervisor.reset(),
                 "/api/analyst/config": lambda: supervisor.update_config(body or {}),
+                "/api/insights/mark": lambda: bank.mark(
+                    str((body or {}).get("id", "")), (body or {}).get("mark")),
             }
             handler = actions.get(path)
             if handler is None:
@@ -346,7 +332,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             logger.warning("overview: graph load failed (%s)", exc)
 
         # --- insight distribution ---
-        insights = _load_insights()
+        insights = bank.load()
         by_kind, by_conf = {}, {}
         stub = 0
         for d in insights:
@@ -354,7 +340,6 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             by_conf[d.get("confidence", "?")] = by_conf.get(d.get("confidence", "?"), 0) + 1
             if d.get("stub"):
                 stub += 1
-        insights.sort(key=lambda d: d.get("_score", 0), reverse=True)
 
         npaper = graph["nodes"].get("Paper", 0)
         self._send_json({
@@ -435,8 +420,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         """Ranked insights banked by the autonomous analyst (read-only view).
         Returns [] if the analyst hasn't run yet."""
         top = int(self._one(params, "top", 25))
-        insights = _load_insights()
-        insights.sort(key=lambda d: d.get("_score", 0), reverse=True)
+        insights = bank.load()
         self._send_json({"count": len(insights), "insights": insights[:top]})
 
     def _route_explain_insight(self, params):
@@ -447,7 +431,7 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         insight_id = self._one(params, "id")
         if not insight_id:
             return self._send_json({"error": "missing ?id="}, 400)
-        insight = next((d for d in _load_insights() if d.get("id") == insight_id), None)
+        insight = next((d for d in bank.load() if d.get("id") == insight_id), None)
         if not insight:
             return self._send_json({"error": f"unknown insight id {insight_id}"}, 404)
 

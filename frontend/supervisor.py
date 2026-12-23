@@ -41,6 +41,7 @@ from typing import Any, Dict, List, Optional, Set
 import sys
 
 import layer5  # noqa: F401  (ensures the agents import cleanly at startup)
+from mnemosyne_paths import storage_root
 from analyst.config import Config as AnalystConfig
 from analyst.engine import AnalysisEngine
 from analyst import worklist, runtime_config
@@ -49,7 +50,7 @@ logger = logging.getLogger(__name__)
 
 # project root = parent of the frontend package (where `python -m pipeline` runs)
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_STORAGE = os.path.join(_ROOT, "storage")
+_STORAGE = storage_root()      # the workspace this console was started for
 
 # Serializes heavy layer4/5 work between the analyst thread and request handlers.
 # Reentrant so a code path can nest acquisitions without deadlocking.
@@ -181,7 +182,7 @@ class Supervisor:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         archive = os.path.join(_STORAGE, "archive", stamp)
         moved = []
-        for name in ("insights.jsonl", "analyst_state.json"):
+        for name in ("insights.jsonl", "analyst_state.json", "feedback.jsonl"):
             src = os.path.join(_STORAGE, name)
             if os.path.exists(src):
                 os.makedirs(archive, exist_ok=True)

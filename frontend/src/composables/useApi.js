@@ -18,6 +18,15 @@ export async function explainInsight(id) {
     .then(r => r.json())
 }
 
+// Your verdict on an insight: 'right', 'wrong', or null to clear it.
+export async function markInsight(id, mark) {
+  return fetch('/api/insights/mark', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, mark })
+  }).then(r => r.json())
+}
+
 export async function getOverview() {
   return fetch('/api/overview').then(r => r.json())
 }

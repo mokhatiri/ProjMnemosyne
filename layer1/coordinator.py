@@ -13,7 +13,7 @@ import re
 import logging
 import hashlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Dict, Optional
+from typing import Dict, Iterable, List, Optional
 
 from .base_fetcher import BaseFetcher
 from .models import Paper
@@ -29,6 +29,7 @@ class FetchCoordinator:
         # index by source_name so callers can target queries per source
         self.fetchers = {f.source_name: f for f in fetchers}
         self.max_workers = max_workers
+        self.failures: Dict[str, str] = {}   # source -> why its last fetch failed
 
     def fetch_all(self, queries: Dict[str, str], **kwargs) -> List[Paper]:
         """`queries` maps source_name -> that source's query string. Only the
@@ -39,6 +40,7 @@ class FetchCoordinator:
         if unknown:
             logger.warning("ignoring queries for unregistered sources: %s", unknown)
 
+        self.failures = {}
         results: List[Paper] = []
         with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
             futures = {
@@ -49,10 +51,29 @@ class FetchCoordinator:
                 name = futures[fut]
                 try:
                     results.extend(fut.result())
-                except Exception:  # one bad source shouldn't sink the whole run
-                    logger.exception("fetcher %s failed", name)
+                except Exception as exc:  # one bad source shouldn't sink the whole run
+                    self.failures[name] = str(exc)
+                    logger.error("fetcher %s failed: %s", name, exc)
 
         return self._dedup_merge(results)
+
+    def fetch_new(self, queries: Dict[str, str], stored: Iterable[Paper], want: int,
+                  page: int = 25, max_pages: int = 8, **kwargs) -> List[Paper]:
+        """Up to ``want`` papers that are not in ``stored`` yet, paging on past
+        the known ones. (Asking for the first N every time is why the original
+        corpus re-downloaded one paper 37 times.)"""
+        known = {k for p in stored for k in self._identity_keys(p)}
+        fresh: List[Paper] = []
+        for n in range(max_pages):
+            batch = self.fetch_all(queries, limit=page, max_results=page,
+                                   start=n * page, **kwargs)
+            unseen = [p for p in batch if known.isdisjoint(self._identity_keys(p))]
+            for p in unseen:
+                known.update(self._identity_keys(p))
+            fresh += unseen
+            if len(fresh) >= want or not batch or self.failures:
+                break
+        return fresh[:want]
 
     @staticmethod
     def _identity_keys(paper: Paper) -> List[str]:

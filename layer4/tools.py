@@ -373,13 +373,15 @@ def search_units(query: str, kind: Optional[str] = None, k: int = 10,
 # registry -- consumed by the MCP server and the CLI
 # ---------------------------------------------------------------------------
 
-# The five task-level research tools, plus the Claude-as-judge surface
-# (claude_tools.py): workspaces, exact-paper ingestion, extraction and insights
-# submitted by the calling agent and checked by Mnemosyne. search_units above is
-# an internal building block for Layer 5, not an advertised tool.
-from .claude_tools import CLAUDE_TOOLS  # noqa: E402  (imports this module back)
+# Two groups. RESEARCH_TOOLS (research_tools.py) is what the MCP server offers:
+# the calling assistant judges. MODEL_TOOLS are the five functions above, which
+# Layers 5/6 and the console call; two of them ask the Hugging Face model to
+# judge, so an assistant only sees them with `serve --model-tools`. Offering both
+# groups by default gave it two ways to do every job.
+# search_units above is an internal building block, never a tool.
+from .research_tools import RESEARCH_TOOLS  # noqa: E402  (imports this module back)
 
-RESEARCH_TOOLS = [search_papers, find_related_work, trace_citations,
-                  detect_contradictions, generate_hypotheses]
-TOOLS = RESEARCH_TOOLS + CLAUDE_TOOLS
+MODEL_TOOLS = [search_papers, find_related_work, trace_citations,
+               detect_contradictions, generate_hypotheses]
+TOOLS = RESEARCH_TOOLS + MODEL_TOOLS
 TOOLS_BY_NAME = {fn.__name__: fn for fn in TOOLS}

@@ -31,4 +31,9 @@ class Config:
         # HTTP behaviour
         self.user_agent = "ProjMnemosyne-paper-fetcher/0.1 (research use)"
         self.request_timeout = 30  # seconds
-        self.max_retries = 3
+        self.max_retries = 4
+        # wait before retry n when the server gives no Retry-After: 5, 15, 45 s.
+        # arXiv and Semantic Scholar both keep answering 429 for tens of seconds,
+        # so the previous 2/4/8 s always gave up too early.
+        self.backoff_base = 5
+        self.max_backoff = 60

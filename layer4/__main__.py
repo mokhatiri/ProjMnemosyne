@@ -7,7 +7,8 @@ Run from the project root (the folder containing `layer4/`):
 
     python -m layer4 list                       # show the tools + their schemas
     python -m layer4 serve                       # start the MCP server (stdio)
-    python -m layer4 serve --offline             # stub the LLM tools (no HF_TOKEN)
+    python -m layer4 serve --model-tools         # also the Hugging Face / graph tools
+    python -m layer4 call workspace_status --workspace kb-research
     python -m layer4 call search_papers '{"query":"chain of thought","k":3}'
     python -m layer4 call trace_citations '{"paper_id":"semantic_scholar:1b6e8...","depth":1}'
     python -m layer4 call detect_contradictions '{"topic":"chain of thought"}' --offline
@@ -21,6 +22,7 @@ the real LLM when HF_TOKEN is set and a clearly-labelled stub under --offline.
 reach the hyphenated Layer 3-1/3-2 packages via importlib -- see tools.py.)
 """
 
+import contextlib
 import sys
 import json
 import argparse
@@ -90,6 +92,8 @@ def parse_args() -> argparse.Namespace:
     sub.add_parser("list", help="list tools and their parameters")
 
     p_serve = sub.add_parser("serve", help="run the MCP server (stdio)")
+    p_serve.add_argument("--model-tools", action="store_true",
+                         help="also offer the five tools that use the graph and the HF model")
     p_serve.add_argument("--offline", action="store_true",
                          help="use the stub reasoner for the LLM tools")
 
@@ -97,6 +101,7 @@ def parse_args() -> argparse.Namespace:
     p_call.add_argument("tool", help="tool name (see `list`)")
     p_call.add_argument("json_args", nargs="?", default="{}",
                         help="JSON object of keyword args")
+    p_call.add_argument("--workspace", default=None, help="which question's corpus to use")
     p_call.add_argument("--offline", action="store_true",
                         help="use the stub reasoner for the LLM tools")
     return parser.parse_args()
@@ -109,9 +114,11 @@ def main() -> None:
         cmd_list()
     elif args.command == "serve":
         from .server import serve   # imports `mcp` only on this path
-        serve(offline=args.offline)
+        serve(offline=args.offline, model_tools=args.model_tools)
     elif args.command == "call":
-        cmd_call(args.tool, args.json_args, args.offline)
+        import mnemosyne_paths as paths
+        with paths.use(args.workspace) if args.workspace else contextlib.nullcontext():
+            cmd_call(args.tool, args.json_args, args.offline)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Offline tests of the Claude-as-judge tools (layer4/claude_tools.py).
+"""Offline tests of the research tools (layer4/research_tools.py).
 
 Each test runs in a throwaway storage root (MNEMOSYNE_STORAGE) with the fake
 embedder, so no network and no API key is touched.
@@ -10,7 +10,7 @@ import shutil
 import tempfile
 import unittest
 
-from layer4 import claude_tools as ct
+from layer4 import research_tools as ct
 
 A, B = "arxiv:1111.00001v1", "arxiv:2222.00002v1"
 
@@ -30,7 +30,7 @@ UNITS_B = {
 }
 
 
-class ClaudeToolsTest(unittest.TestCase):
+class ResearchToolsTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self._env = {k: os.environ.get(k) for k in
@@ -179,7 +179,7 @@ class ClaudeToolsTest(unittest.TestCase):
 
     def test_status_lists_todo(self):
         st = ct.workspace_status()
-        self.assertEqual(st["counts"]["papers"], 2)
+        self.assertEqual(len(st["papers"]), 2)
         self.assertEqual(len(st["todo"]), 2)
 
 

@@ -22,12 +22,13 @@ Layers depend only on the ones above them.
 | [`layer2/`](layer2/) | Knowledge Extraction | LLM extracts claims / methods / datasets / results / assumptions / limitations | `storage/extracted.jsonl` |
 | [`layer3-1/`](layer3-1/) | Embedding & Retrieval (RAG) | Embed abstracts + units (Voyage), brute-force cosine search | `storage/vectors.npy`, `chunks.jsonl` |
 | [`layer3-2/`](layer3-2/) | Knowledge Graph | Papers/Claims/Methods/Datasets/Authors graph with entity resolution | `storage/graph.json` |
-| [`layer4/`](layer4/) | MCP Tool Layer | 5 structured tools over L3-1/L3-2, served over real MCP | (stateless) |
+| [`layer4/`](layer4/) | MCP Tool Layer | 15 research tools, one workspace per question, served over MCP (see [The research engine](#the-research-engine)) | `storage/workspaces/<name>/` |
 | [`layer5/`](layer5/) | Analytical Agents | Contradiction / Synergy / Research-Gap / Evidence agents (workflows) | `storage/findings.jsonl` |
 | [`layer6/`](layer6/) | A2A Coordination | Runs all agents on a topic, cross-validates their findings | `storage/reports.jsonl` |
 | [`frontend/`](frontend/) | Web console | Vue 3 + Vite single-page app (overview dashboard, search/graph/agents/insights views, live analyst control) served by a stdlib HTTP server over Layers 4–6 + the analyst | (serves HTTP) |
 | [`pipeline/`](pipeline/) | Orchestrator | Runs every layer end-to-end, then launches the frontend | (drives the above) |
 | [`analyst/`](analyst/) | Autonomous analyst | Self-directed loop: picks targets, runs the agents, banks ranked insights | `storage/insights.jsonl` |
+| [`research/`](research/) | Research loop | Claim-pair judgements, graded answers, the insight bank and your marks | `judgements.jsonl`, `answers/`, `feedback.jsonl` |
 | [`verifier/`](verifier/) | Insight verification | Deterministic checks that an insight stands on the corpus; the gate before banking | `storage/rejected_insights.jsonl` |
 | [`evaluation/`](evaluation/) | Retrieval evaluation | Offline recall@k / MRR of the vector index (unit to source paper) | (prints a report) |
 
@@ -291,41 +292,69 @@ the judgement is wise. One banked hypothesis applies a diffusion timestep trick
 to chain-of-thought prompting; it passes because every entity it cites exists.
 Judging that needs a reviewer, human or LLM.
 
-Tests: `python -m unittest discover tests`.
+## The research engine
 
-## Claude as the judge (MCP + skill), Nov 2026
+One workspace per question. A model decides how one claim bears on another; code
+does everything that follows from it.
 
-The HF reasoning account ran out of credits (402), and the agent that calls the
-MCP server reads papers better than a 72B open model anyway. So Layer 4 now has
-a second tool group ([`layer4/claude_tools.py`](layer4/claude_tools.py)) where
-**the calling agent judges and Mnemosyne keeps it honest**:
+```
+open_question -> find_papers -> add_papers / add_source -> get_paper -> submit_extraction
+              -> next_judgements -> submit_judgements -> write_answer
+```
 
-| Tool | What Mnemosyne does |
-|------|---------------------|
-| `workspace_status`, `use_workspace` | one corpus per research question under `storage/workspaces/<name>/` |
-| `find_papers`, `add_papers` | arXiv relevance search; exact papers by id, PDF kept |
-| `get_paper` | outline (section to page), text by page range (pypdf), extraction schema |
-| `submit_extraction` | validates the agent's units with Layer 2's own validator, embeds, rebuilds the graph |
-| `compare_papers` | cross-paper unit pairs grouped as `A_gap->B_offer`, `B_gap->A_offer`, `shared_gap`, ...; baselines dropped |
-| `check_novelty` | closest prior work in the workspace, plus live arXiv hits not yet added |
-| `submit_insight`, `list_insights` | the verifier gate; new `bridge` kind (gap in one paper, contribution of another, prior work, novelty) |
+| Rule | Why |
+|------|-----|
+| A claim's quote must be in the paper, checked letter by letter | a model can invent a quote |
+| The work item is a pair of close claims from two papers | a new paper brings new pairs, so old claims are revisited without a "done" list |
+| Support counts per paper, and not from a paper sharing an author | one group agreeing with itself is one voice |
+| An answer point without a claim is refused, and the claims against a point are printed under it | the writer cannot leave out the dissent |
+| A failed search is an error, never an empty list | "the API said 429" is not "no such papers" |
 
-The storage root is resolved once in [`mnemosyne_paths.py`](mnemosyne_paths.py)
-(absolute; `MNEMOSYNE_WORKSPACE=<name>` or `MNEMOSYNE_STORAGE=<path>`), so the
-server works from any working directory. Layer output that prints is sent to
-stderr so it cannot corrupt the MCP stdio stream.
+The code is in [`research/`](research/) (judgements, answers, insight bank) and
+[`layer4/research_tools.py`](layer4/research_tools.py) (the tools).
 
-Register it with Claude Code (all projects) and use the `mnemosyne` skill:
+### MCP tools
+
+`python -m layer4 serve` offers 15 tools and a `research` prompt. Every tool takes
+`workspace`; the server keeps no session state, as the
+[2026-07-28 MCP specification](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+asks, so two conversations can work on two questions at once.
+
+| Tools | For |
+|-------|-----|
+| `workspace_status`, `open_question` | what exists, what to do next |
+| `find_papers`, `add_papers`, `add_source` | arXiv, Semantic Scholar or DOI; web pages and READMEs as text |
+| `get_paper`, `submit_extraction` | read by page, store quoted claims |
+| `next_judgements`, `submit_judgements`, `search_corpus` | compare claims, look things up |
+| `write_answer` | the graded, cited report in `<workspace>/answers/` |
+| `compare_papers`, `check_novelty`, `submit_insight`, `list_insights` | new ideas that bridge two papers |
+
+`--model-tools` adds the five older tools; two of them ask the Hugging Face model
+to judge. Register the server with Claude Code (`mcp` 1.x and 2.x both work):
 
 ```bash
 claude mcp add mnemosyne --scope user -e PYTHONPATH=<repo> -- <python> -m layer4 serve
 ```
 
+Without `VOYAGE_API_KEY` search and comparison use keywords. `S2_API_KEY` (free)
+is worth having: the anonymous Semantic Scholar quota is often used up.
+
+### The analyst
+
+The unattended analyst asks what *other* papers say about each claim. A task is
+repeated only when the evidence near it changes, retried up to three times if it
+fails, and left pending if the model service is down. Tell it what you think of a
+result in the console or with `python -m analyst mark <id> right|wrong`: wrong
+insights sink, and an agent you keep marking wrong ranks lower.
+
+Older insights that today's rules would not bank (a verdict on a method's name, a
+contradiction inside one paper) are kept, flagged as outdated, and score half.
+
 ### First real use: MurTree + RIR (workspace `decision-trees`)
 
 The goal was a new research idea linking MurTree (optimal trees by DP, 2007.12652)
 and Regularized Impurity Reduction (greedy with an expected-cost guarantee,
-2208.10949). Claude read both papers (51 validated units), 9 neighbours were added
+2208.10949). The assistant read both papers (51 validated units), 9 neighbours were added
 for novelty, and the run was used to revise the tools:
 
 | Run v1 showed | v2 change | Effect on the same two papers |
@@ -354,9 +383,9 @@ MCP client (Claude Desktop, the Agent SDK, etc.) at it:
 
 ## Tests
 
-Offline unit tests (no API keys, no network) cover the vector store search,
-cross-source dedup in the Layer 1 coordinator, and validation of the LLM's
-extraction JSON:
+Offline tests (no API keys, no network) cover ingestion, extraction checks,
+vector search, the research loop, the analyst, the verifier, and the MCP server
+driven over stdio by a real client:
 
 ```bash
 pip install -r requirements.txt pytest

@@ -19,6 +19,9 @@
         <li>confidence: {{ parts.confidence }} = {{ fmt(parts.confidenceScore) }}</li>
         <li>source breadth: {{ parts.papers.length }} paper(s) x 0.5 = {{ fmt(parts.paperScore) }}</li>
         <li>reasoning bonus: {{ fmt(parts.realBonus) }}</li>
+        <li v-if="parts.trust !== 1">
+          your marks on this agent: x {{ fmt(parts.trust) }}
+        </li>
         <li>total score: {{ fmt(parts.shown) }}</li>
       </ul>
 

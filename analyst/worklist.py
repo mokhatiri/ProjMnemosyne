@@ -1,22 +1,25 @@
 """Self-directed target selection: what should the analyst look at next?
 
-This is the part that makes the loop *autonomous* -- instead of a human passing
-`--topic`, the analyst derives its own to-do list from the current knowledge
-graph. Each Task has a deterministic id so the engine knows what it has already
-done and never repeats work; when the corpus grows (new methods appear in the
-graph) new Tasks appear automatically on the next generation.
+Instead of a human passing `--topic`, the analyst derives its to-do list from the
+corpus:
 
-The task set, given the graph:
-  * one global synergy probe (which methods complement each other),
-  * one global research-gap probe (coverage_gaps over the whole graph),
-  * per method, a contradiction probe and an evidence probe seeded on that
-    method's name (methods are the substantive concepts the corpus is "about").
+  * one global synergy probe and one global research-gap probe,
+  * per claim, an evidence probe: what do OTHER papers say about it?
+  * per method, a contradiction probe seeded on the method's name.
+
+A Task id ends in a fingerprint of the evidence it would look at (the nearest
+claims in other papers, or the set of methods). While that evidence is the same
+the id is the same and the work is not repeated; when a new paper changes it, the
+id changes and the question is asked again.
 """
 
+import hashlib
 import importlib
 import logging
 from dataclasses import dataclass
 from typing import List, Optional
+
+from research import corpus
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +30,10 @@ class Task:
     id: str
     agent: str                      # "contradiction" | "synergy" | "gap" | "evidence"
     topic: Optional[str]            # seed topic, or None for the global agents
+
+
+def _claims() -> List[dict]:
+    return [c for c in corpus.units() if c["kind"] == "claim"]
 
 
 def graph_method_labels() -> List[str]:
@@ -43,13 +50,38 @@ def graph_method_labels() -> List[str]:
                    if data.get("type") == "Method" and data.get("label")})
 
 
-def build_tasks(method_labels: List[str]) -> List[Task]:
-    """The full self-generated to-do list for the current graph."""
+def _fingerprint(parts) -> str:
+    return hashlib.sha1("|".join(sorted(parts)).encode("utf-8")).hexdigest()[:8]
+
+
+def build_tasks(method_labels: List[str], near: int = 5) -> List[Task]:
+    """The full self-generated to-do list for the current corpus."""
+    whole = _fingerprint(method_labels)
     tasks: List[Task] = [
-        Task("synergy:*", "synergy", None),   # global: complementary methods
-        Task("gap:*", "gap", None),           # global: coverage gaps
+        Task(f"synergy:*@{whole}", "synergy", None),
+        Task(f"gap:*@{whole}", "gap", None),
     ]
-    for label in method_labels:
-        tasks.append(Task(f"contradiction:{label}", "contradiction", label))
-        tasks.append(Task(f"evidence:{label}", "evidence", label))
+    claims = _claims()
+    if not claims:
+        return tasks
+    # one similarity table for every probe: claims first, then method names
+    probes = claims + [{"chunk_id": m, "paper_id": None, "text": m} for m in method_labels]
+    sim, _ = corpus.similarity(probes)
+
+    def nearest(row: int, skip_paper) -> List[str]:
+        others = [n for n in range(len(claims))
+                  if claims[n]["paper_id"] != skip_paper and sim[row, n] > 0]
+        others.sort(key=lambda n: -sim[row, n])
+        return [claims[n]["chunk_id"] for n in others[:near]]
+
+    for n, c in enumerate(claims):
+        found = nearest(n, c["paper_id"])
+        if found:                       # nothing to weigh it against yet
+            tasks.append(Task(f"evidence:{c['chunk_id']}@{_fingerprint([c['text'], *found])}",
+                              "evidence", c["text"]))
+    for n, label in enumerate(method_labels, len(claims)):
+        found = nearest(n, None)
+        if len({f.split("#")[0] for f in found}) > 1:      # a contradiction takes two papers
+            tasks.append(Task(f"contradiction:{label}@{_fingerprint(found)}",
+                              "contradiction", label))
     return tasks
